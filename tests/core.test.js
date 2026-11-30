@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
+import { hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
 import { expandPatternVariants, getExpandedGrid, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
 
 test("all bundled patterns are valid", async () => {
@@ -37,6 +38,14 @@ test("hammer and pick has single and repeated variants", async () => {
     rows: 34,
     columns: 51
   });
+});
+
+test("image parser assigns pixels to the nearest weaving color", () => {
+  const colors = [{ id: "dark", name: "Dunkel", hex: "#181A1D" }, { id: "light", name: "Hell", hex: "#F2EBDD" }];
+  assert.equal(nearestPaletteColor([20, 20, 20], colors).id, "dark");
+  assert.equal(nearestPaletteColor([240, 235, 220], colors).id, "light");
+  assert.deepEqual(hexToRgb("#356D74"), [53, 109, 116]);
+  assert.throws(() => hexToRgb("#XYZ"), /Ungültiger Hexwert/);
 });
 
 test("generator returns the same raster for the same seed", () => {

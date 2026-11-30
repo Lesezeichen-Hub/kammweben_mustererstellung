@@ -1,4 +1,5 @@
 import { generatePattern } from "./pattern-generator.js";
+import { parseImagePattern } from "./image-pattern.js";
 import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, listPatterns, removePattern, savePattern, setProgress } from "./storage.js";
@@ -14,7 +15,9 @@ const state = {
   editing: false,
   filter: "all",
   orientation: "landscape",
-  resizeSourceGrid: null
+  resizeSourceGrid: null,
+  imageFile: null,
+  imagePreviewUrl: null
 };
 
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
@@ -64,6 +67,9 @@ function bindEvents() {
   elements.generatePattern.addEventListener("click", generateNewPattern);
   elements.generatorColors.addEventListener("input", syncGeneratorOutputs);
   elements.generatorRun.addEventListener("input", syncGeneratorOutputs);
+  elements.imageFile.addEventListener("change", selectImageFile);
+  elements.imageColors.addEventListener("input", () => elements.imageColorsOutput.textContent = elements.imageColors.value);
+  elements.parseImage.addEventListener("click", convertImage);
   elements.totalRows.addEventListener("change", previewFieldDimensions);
   elements.totalColumns.addEventListener("change", previewFieldDimensions);
   elements.rowNext.addEventListener("click", () => moveProgress(1));
@@ -289,6 +295,60 @@ async function deleteCurrentPattern() {
   state.custom = (await listPatterns()).map(normalizePattern);
   await selectPattern(state.bundled[0]);
   showToast("Muster gelöscht.");
+}
+
+function selectImageFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return showToast("Bitte eine Bilddatei wählen.", true);
+  if (file.size > 15 * 1024 * 1024) return showToast("Das Bild darf höchstens 15 MB groß sein.", true);
+  if (state.imagePreviewUrl) URL.revokeObjectURL(state.imagePreviewUrl);
+  state.imageFile = file;
+  state.imagePreviewUrl = URL.createObjectURL(file);
+  elements.imagePreviewFile.src = state.imagePreviewUrl;
+  elements.imagePreview.hidden = false;
+  elements.parseImage.disabled = false;
+  elements.parseImage.textContent = `${file.name} umwandeln`;
+}
+
+async function convertImage() {
+  if (!state.imageFile) return;
+  const maxColors = Math.max(2, Math.min(7, Number(elements.imageColors.value) || 4));
+  let imagePalette = palette.slice(0, maxColors);
+  if (elements.imageGrayscale.checked) imagePalette = grayscalePalette(maxColors);
+  elements.parseImage.disabled = true;
+  elements.parseImage.textContent = "Raster wird erzeugt…";
+  try {
+    state.current = await parseImagePattern(state.imageFile, {
+      columns: elements.imageColumns.value,
+      rows: elements.imageRows.value,
+      palette: imagePalette
+    });
+    state.currentId = state.current.id;
+    state.resizeSourceGrid = cloneGrid(state.current.grid);
+    state.progress = 0;
+    state.editing = true;
+    syncPatternFields();
+    renderCurrentPattern();
+    renderLibrary();
+    openTool("pattern");
+    elements.patternCanvas.classList.add("is-editing");
+    elements.editToggle.textContent = "Fertig";
+    showToast(`Bild als ${state.current.grid.columns} × ${state.current.grid.rows} Raster erzeugt. Speichern legt es lokal ab.`);
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    elements.parseImage.disabled = false;
+    elements.parseImage.textContent = state.imageFile ? `${state.imageFile.name} umwandeln` : "Raster erzeugen";
+  }
+}
+
+function grayscalePalette(count) {
+  return Array.from({ length: count }, (_, index) => {
+    const value = Math.round(242 - (index / Math.max(1, count - 1)) * 218);
+    const hex = `#${value.toString(16).padStart(2, "0")}${value.toString(16).padStart(2, "0")}${value.toString(16).padStart(2, "0")}`;
+    return { id: `gray-${index}`, name: index === 0 ? "Sehr hell" : index === count - 1 ? "Sehr dunkel" : `Graustufe ${index}`, hex };
+  });
 }
 
 async function generateNewPattern() {
