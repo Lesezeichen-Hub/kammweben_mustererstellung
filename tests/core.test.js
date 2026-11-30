@@ -41,14 +41,14 @@ test("expanded grid repeats a base pattern", () => {
   assert.deepEqual(normalizePattern(pattern), pattern);
 });
 
-test("resizing repeats and crops the existing pattern", () => {
+test("resizing stretches the complete pattern to the target size", () => {
   const grid = { rows: 2, columns: 2, cells: ["a", "b", "c", "d"] };
   assert.deepEqual(resizePatternGrid(grid, 3, 3), {
     rows: 3,
     columns: 3,
-    cells: ["a", "b", "a", "c", "d", "c", "a", "b", "a"]
+    cells: ["a", "b", "b", "c", "d", "d", "c", "d", "d"]
   });
-  assert.deepEqual(resizePatternGrid(grid, 1, 1).cells, ["a"]);
+  assert.deepEqual(resizePatternGrid(grid, 4, 2).cells, ["a", "b", "a", "b", "c", "d", "c", "d"]);
 });
 
 test("invalid imports fail validation", () => {

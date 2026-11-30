@@ -116,8 +116,10 @@ export function resizePatternGrid(grid, rows, columns) {
   const cells = [];
 
   for (let row = 0; row < nextRows; row += 1) {
+    const sourceRow = Math.min(grid.rows - 1, Math.floor(((row + 0.5) * grid.rows) / nextRows));
     for (let column = 0; column < nextColumns; column += 1) {
-      cells.push(grid.cells[(row % grid.rows) * grid.columns + (column % grid.columns)]);
+      const sourceColumn = Math.min(grid.columns - 1, Math.floor(((column + 0.5) * grid.columns) / nextColumns));
+      cells.push(grid.cells[sourceRow * grid.columns + sourceColumn]);
     }
   }
 
