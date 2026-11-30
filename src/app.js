@@ -58,10 +58,8 @@ function bindEvents() {
   elements.generatePattern.addEventListener("click", generateNewPattern);
   elements.generatorColors.addEventListener("input", syncGeneratorOutputs);
   elements.generatorRun.addEventListener("input", syncGeneratorOutputs);
-  elements.baseRows.addEventListener("change", previewFieldDimensions);
-  elements.baseColumns.addEventListener("change", previewFieldDimensions);
-  elements.repeatX.addEventListener("change", previewFieldDimensions);
-  elements.repeatY.addEventListener("change", previewFieldDimensions);
+  elements.totalRows.addEventListener("change", previewFieldDimensions);
+  elements.totalColumns.addEventListener("change", previewFieldDimensions);
   elements.rowNext.addEventListener("click", () => moveProgress(1));
   elements.rowBack.addEventListener("click", () => moveProgress(-1));
   elements.rowReset.addEventListener("click", () => updateProgress(0));
@@ -107,8 +105,9 @@ function renderLibrary() {
 function patternListItem(pattern) {
   const colorMap = new Map(pattern.palette.map((color) => [color.id, color.hex]));
   const sample = pattern.grid.cells.slice(0, 16);
+  const expanded = getExpandedGrid(pattern);
   const cells = Array.from({ length: 16 }, (_, index) => `<span style="background:${colorMap.get(sample[index % sample.length]) ?? "#222"}"></span>`).join("");
-  return `<button type="button" class="pattern-item ${pattern.id === state.currentId ? "is-active" : ""}" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${pattern.grid.columns} × ${pattern.grid.rows} · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button>`;
+  return `<button type="button" class="pattern-item ${pattern.id === state.currentId ? "is-active" : ""}" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${expanded.columns} Spalten × ${expanded.rows} Reihen · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button>`;
 }
 
 async function selectPattern(pattern) {
@@ -131,13 +130,12 @@ function syncPatternFields() {
   elements.patternTitle.textContent = pattern.title;
   elements.patternDescription.textContent = pattern.description || "Eigene Rastervorlage für Kammweben oder Webbrett.";
   elements.patternTags.innerHTML = pattern.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
+  const expanded = getExpandedGrid(pattern);
   elements.patternNameInput.value = pattern.title;
-  elements.baseRows.value = pattern.grid.rows;
-  elements.baseColumns.value = pattern.grid.columns;
-  elements.repeatX.value = pattern.preview.repeatX;
-  elements.repeatY.value = pattern.preview.repeatY;
-  elements.patternSize.textContent = `${pattern.grid.columns} × ${pattern.grid.rows} Grundkachel`;
-  elements.patternRepeat.textContent = `Rapport ${pattern.preview.repeatX} × ${pattern.preview.repeatY}`;
+  elements.totalRows.value = expanded.rows;
+  elements.totalColumns.value = expanded.columns;
+  elements.patternSize.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
+  elements.patternRepeat.textContent = "Gesamtgröße des Musters";
   elements.deletePattern.disabled = pattern.type === "curated";
   renderPalette();
 }
@@ -190,12 +188,13 @@ function editCell(event) {
 }
 
 function applyFieldDimensions() {
-  const old = state.current.grid;
-  const rows = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseRows.value) || old.rows)));
-  const columns = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseColumns.value) || old.columns)));
-  if (rows !== old.rows || columns !== old.columns) state.current.grid = resizePatternGrid(old, rows, columns);
-  state.current.preview.repeatX = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatX.value) || 1)));
-  state.current.preview.repeatY = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatY.value) || 1)));
+  const expanded = getExpandedGrid(state.current);
+  const rows = Math.max(2, Math.min(240, Math.trunc(Number(elements.totalRows.value) || expanded.rows)));
+  const columns = Math.max(2, Math.min(160, Math.trunc(Number(elements.totalColumns.value) || expanded.columns)));
+  if (rows !== expanded.rows || columns !== expanded.columns) {
+    state.current.grid = resizePatternGrid(expanded, rows, columns);
+    state.current.preview = { repeatX: 1, repeatY: 1 };
+  }
   state.current.title = elements.patternNameInput.value.trim() || "Unbenanntes Muster";
 }
 
@@ -226,7 +225,7 @@ async function persistCurrentPattern() {
 }
 
 function createNewPattern() {
-  state.current = createPattern({ id: newCustomId(), title: "Neues Muster", rows: 10, columns: 12, cells: Array(120).fill("ivory"), colors: palette, category: "custom", description: "Leeres Raster für ein eigenes Kammwebmuster. Kästchen anklicken, um sie einzufärben.", tags: ["leeres Raster", "eigene Vorlage"], repeatX: 2, repeatY: 2 });
+  state.current = createPattern({ id: newCustomId(), title: "Neues Muster", rows: 10, columns: 12, cells: Array(120).fill("ivory"), colors: palette, category: "custom", description: "Leeres Raster für ein eigenes Kammwebmuster. Kästchen anklicken, um sie einzufärben.", tags: ["leeres Raster", "eigene Vorlage"], repeatX: 1, repeatY: 1 });
   state.currentId = state.current.id;
   state.progress = 0;
   state.editing = true;
@@ -284,8 +283,8 @@ async function generateNewPattern() {
       symmetry: elements.generatorSymmetry.value,
       maxColors: elements.generatorColors.value,
       maxRunLength: elements.generatorRun.value,
-      repeatX: 2,
-      repeatY: 2,
+      repeatX: 1,
+      repeatY: 1,
       palette
     });
     state.currentId = state.current.id;
@@ -364,7 +363,7 @@ function preparePrintSheet() {
   sheet.classList.toggle("true-size", elements.printMode.value === "true-size");
   sheet.classList.toggle("no-legend", !elements.printLegend.checked);
   elements.printTitle.textContent = state.current.title;
-  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen · ${state.current.grid.rows} × ${state.current.grid.columns} Grundkachel`;
+  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
   const printTarget = elements.printPatternCanvas;
   printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF" });
   printTarget.querySelector("svg").style.width = `${expanded.columns * cellMm + 12}mm`;
