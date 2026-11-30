@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "description": "Erweiterte, selbst erstellte geometrische Musterklassen A.",
+  "patterns": [
+    {
+      "schemaVersion":1,"id":"curated-kreuz-01","title":"Kreuzmuster","technique":"comb-weaving","type":"curated","description":"Ein kräftiges, zentriertes Kreuz im kleinen Rapport.","tags":["kreuz","kleinrapport","symmetrisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":5,"columns":5,"cells":["ivory","ivory","oxide","ivory","ivory","ivory","ivory","oxide","ivory","ivory","oxide","oxide","oxide","oxide","oxide","ivory","ivory","oxide","ivory","ivory","ivory","ivory","oxide","ivory","ivory"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-punkte-01","title":"Versetzte Punkte","technique":"comb-weaving","type":"curated","description":"Einzelne Akzentpunkte in regelmäßig versetzten Reihen.","tags":["punkte","kleinrapport","dezent"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"blue","name":"Blau","hex":"#365A8D"}],
+      "grid":{"rows":4,"columns":4,"cells":["blue","ivory","ivory","ivory","ivory","ivory","blue","ivory","blue","ivory","ivory","ivory","ivory","ivory","blue","ivory"]},
+      "preview":{"repeatX":6,"repeatY":8},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-karo-01","title":"Kleine Rauten","technique":"comb-weaving","type":"curated","description":"Kompakte Rauten bilden ein gleichmäßiges Flächenmuster.","tags":["raute","kleinrapport","flächenmuster"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"teal","name":"Petrol","hex":"#356D74"}],
+      "grid":{"rows":5,"columns":5,"cells":["ivory","ivory","teal","ivory","ivory","ivory","teal","ivory","teal","ivory","teal","ivory","ivory","ivory","teal","ivory","teal","ivory","teal","ivory","ivory","ivory","teal","ivory","ivory"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-tanne-01","title":"Tannenreihe","technique":"comb-weaving","type":"curated","description":"Übereinander gestufte Tannenformen mit klarer senkrechter Mitte.","tags":["tanne","figurativ","bordüre"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"moss","name":"Moos","hex":"#687A55"},{"id":"ochre","name":"Ocker","hex":"#D29A36"}],
+      "grid":{"rows":7,"columns":7,"cells":["ivory","ivory","ivory","ochre","ivory","ivory","ivory","ivory","ivory","moss","moss","moss","ivory","ivory","ivory","ivory","ivory","moss","ivory","ivory","ivory","ivory","moss","moss","moss","moss","moss","ivory","ivory","ivory","moss","moss","moss","ivory","ivory","moss","moss","moss","moss","moss","moss","moss","ivory","ivory","ivory","moss","ivory","ivory","ivory"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-welle-01","title":"Fließende Welle","technique":"comb-weaving","type":"curated","description":"Weiche, blockweise versetzte Wellen für ein ruhiges Band.","tags":["welle","band","rhythmus"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"teal","name":"Petrol","hex":"#356D74"},{"id":"blue","name":"Blau","hex":"#365A8D"}],
+      "grid":{"rows":4,"columns":8,"cells":["blue","blue","ivory","ivory","ivory","teal","teal","ivory","ivory","blue","blue","ivory","teal","teal","ivory","ivory","ivory","ivory","blue","teal","teal","ivory","ivory","blue","teal","ivory","ivory","blue","ivory","ivory","blue","blue"]},
+      "preview":{"repeatX":3,"repeatY":6},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-balken-01","title":"Versetzte Balken","technique":"comb-weaving","type":"curated","description":"Blockige Balken wechseln ihre Position von Reihe zu Reihe.","tags":["balken","block","textur"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":4,"columns":8,"cells":["ink","ink","ink","ivory","oxide","oxide","oxide","ivory","ink","ink","ink","ivory","oxide","oxide","oxide","ivory","ivory","ink","ink","ink","ivory","oxide","oxide","oxide","ivory","ink","ink","ink","ivory","oxide","oxide","oxide"]},
+      "preview":{"repeatX":3,"repeatY":6},"seed":null,"generator":null
+    }
+  ]
+}

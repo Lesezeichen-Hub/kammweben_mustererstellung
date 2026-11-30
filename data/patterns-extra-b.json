@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "description": "Erweiterte, selbst erstellte geometrische Musterklassen B.",
+  "patterns": [
+    {
+      "schemaVersion":1,"id":"curated-leiter-01","title":"Leiterband","technique":"comb-weaving","type":"curated","description":"Zwei durchgehende Längsbalken mit rhythmischen Sprossen.","tags":["leiter","band","geometrisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ochre","name":"Ocker","hex":"#D29A36"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":6,"columns":6,"cells":["ochre","ivory","ivory","ivory","ivory","ochre","ochre","ink","ink","ink","ink","ochre","ochre","ivory","ivory","ivory","ivory","ochre","ochre","ink","ink","ink","ink","ochre","ochre","ivory","ivory","ivory","ivory","ochre","ochre","ivory","ivory","ivory","ivory","ochre"]},
+      "preview":{"repeatX":4,"repeatY":4},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-gitter-01","title":"Offenes Gitter","technique":"comb-weaving","type":"curated","description":"Ein offenes Quadratraster mit markierten Kreuzungspunkten.","tags":["gitter","geometrisch","rahmen"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"},{"id":"moss","name":"Moos","hex":"#687A55"}],
+      "grid":{"rows":6,"columns":6,"cells":["moss","ink","ivory","ivory","ink","moss","ink","ink","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ink","ink","moss","ink","ivory","ivory","ink","moss"]},
+      "preview":{"repeatX":4,"repeatY":4},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-pfeil-links-01","title":"Richtpfeile","technique":"comb-weaving","type":"curated","description":"Übereinander gesetzte Pfeile mit deutlicher Laufrichtung.","tags":["pfeil","richtung","kontrast"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":7,"columns":7,"cells":["ivory","ivory","ivory","oxide","ivory","ivory","ivory","ivory","ivory","oxide","ink","ivory","ivory","ivory","ivory","oxide","ink","ink","oxide","ivory","ivory","oxide","ink","ink","ink","ink","oxide","ivory","ivory","oxide","ink","ink","oxide","ivory","ivory","ivory","ivory","oxide","ink","ivory","ivory","ivory","ivory","ivory","ivory","oxide","ivory","ivory","ivory"]},
+      "preview":{"repeatX":3,"repeatY":4},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-blume-01","title":"Blütenstern","technique":"comb-weaving","type":"curated","description":"Viereckige Blüte mit ruhiger Mitte und abgesetzten Blütenblättern.","tags":["blume","stern","symmetrisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"blue","name":"Blau","hex":"#365A8D"},{"id":"ochre","name":"Ocker","hex":"#D29A36"}],
+      "grid":{"rows":7,"columns":7,"cells":["ivory","ivory","blue","ivory","blue","ivory","ivory","ivory","blue","blue","ochre","blue","blue","ivory","blue","blue","ochre","ochre","ochre","blue","blue","ivory","ochre","ochre","blue","ochre","ochre","ivory","blue","blue","ochre","ochre","ochre","blue","blue","ivory","blue","blue","ochre","blue","blue","ivory","ivory","ivory","blue","ivory","blue","ivory","ivory"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-tuerme-01","title":"Festungsband","technique":"comb-weaving","type":"curated","description":"Abwechselnd hohe und niedrige Türme in einer kräftigen Borte.","tags":["turm","borte","block"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":6,"columns":8,"cells":["oxide","oxide","ivory","ivory","ink","ink","ivory","ivory","oxide","oxide","ivory","ink","ink","ink","ink","ivory","oxide","oxide","ivory","ink","ink","ink","ink","ivory","oxide","oxide","oxide","oxide","ink","ink","ink","ink","oxide","oxide","oxide","oxide","ink","ink","ink","ink","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide"]},
+      "preview":{"repeatX":3,"repeatY":4},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-spirale-01","title":"Blockspirale","technique":"comb-weaving","type":"curated","description":"Eine eckige Spirale mit drei kontrastierenden Farbbereichen.","tags":["spirale","block","bewegung"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"teal","name":"Petrol","hex":"#356D74"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":7,"columns":7,"cells":["teal","teal","teal","teal","teal","teal","teal","oxide","ivory","ivory","ivory","ivory","ivory","teal","oxide","ivory","teal","teal","teal","ivory","teal","oxide","ivory","teal","oxide","teal","ivory","teal","oxide","ivory","teal","ivory","ivory","ivory","teal","oxide","ivory","teal","teal","teal","teal","teal","oxide","oxide","oxide","oxide","oxide","oxide","oxide"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null
+    },
+    {
+      "schemaVersion":1,"id":"curated-fenster-01","title":"Vierfelderfenster","technique":"comb-weaving","type":"curated","description":"Große gekreuzte Felder mit farbigen Eckpunkten.","tags":["fenster","rahmen","flächig"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"blue","name":"Blau","hex":"#365A8D"},{"id":"ochre","name":"Ocker","hex":"#D29A36"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":8,"columns":8,"cells":["ochre","blue","blue","blue","ivory","ivory","ivory","ochre","blue","ink","ink","blue","ivory","ochre","ochre","ivory","blue","ink","ink","blue","ivory","ochre","ochre","ivory","blue","blue","blue","blue","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","blue","blue","blue","blue","ivory","ochre","ochre","ivory","blue","ink","ink","blue","ivory","ochre","ochre","ivory","blue","ink","ink","blue","ochre","ivory","ivory","ivory","blue","blue","blue","ochre"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null
+    }
+  ]
+}

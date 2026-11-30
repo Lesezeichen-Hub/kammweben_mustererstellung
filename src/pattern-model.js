@@ -110,6 +110,20 @@ export function getExpandedGrid(pattern) {
   return { cells: expanded, rows: rows * repeatY, columns: columns * repeatX };
 }
 
+export function resizePatternGrid(grid, rows, columns) {
+  const nextRows = Math.max(1, Math.trunc(rows));
+  const nextColumns = Math.max(1, Math.trunc(columns));
+  const cells = [];
+
+  for (let row = 0; row < nextRows; row += 1) {
+    for (let column = 0; column < nextColumns; column += 1) {
+      cells.push(grid.cells[(row % grid.rows) * grid.columns + (column % grid.columns)]);
+    }
+  }
+
+  return { rows: nextRows, columns: nextColumns, cells };
+}
+
 export function clonePattern(pattern) {
   return normalizePattern(JSON.parse(JSON.stringify(pattern)));
 }

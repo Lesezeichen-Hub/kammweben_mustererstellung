@@ -1,5 +1,5 @@
 import { generatePattern } from "./pattern-generator.js";
-import { clonePattern, createPattern, getExpandedGrid, normalizePattern, palette, validatePattern } from "./pattern-model.js";
+import { clonePattern, createPattern, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, listPatterns, removePattern, savePattern, setProgress } from "./storage.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
@@ -22,10 +22,14 @@ await initialize();
 
 async function initialize() {
   try {
-    const response = await fetch("./data/patterns.json", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Musterbibliothek konnte nicht geladen werden (${response.status}).`);
-    const database = await response.json();
-    state.bundled = database.patterns.map(normalizePattern);
+    const responses = await Promise.all([
+      fetch("./data/patterns.json", { cache: "no-store" }),
+      fetch("./data/patterns-extra-a.json", { cache: "no-store" }),
+      fetch("./data/patterns-extra-b.json", { cache: "no-store" })
+    ]);
+    if (responses.some((response) => !response.ok)) throw new Error("Eine Musterbibliothek konnte nicht geladen werden.");
+    const databases = await Promise.all(responses.map((response) => response.json()));
+    state.bundled = databases.flatMap((database) => database.patterns).map(normalizePattern);
     state.custom = await listPatterns().then((patterns) => patterns.map(normalizePattern));
     bindEvents();
     renderLibrary();
@@ -54,6 +58,10 @@ function bindEvents() {
   elements.generatePattern.addEventListener("click", generateNewPattern);
   elements.generatorColors.addEventListener("input", syncGeneratorOutputs);
   elements.generatorRun.addEventListener("input", syncGeneratorOutputs);
+  elements.baseRows.addEventListener("change", previewFieldDimensions);
+  elements.baseColumns.addEventListener("change", previewFieldDimensions);
+  elements.repeatX.addEventListener("change", previewFieldDimensions);
+  elements.repeatY.addEventListener("change", previewFieldDimensions);
   elements.rowNext.addEventListener("click", () => moveProgress(1));
   elements.rowBack.addEventListener("click", () => moveProgress(-1));
   elements.rowReset.addEventListener("click", () => updateProgress(0));
@@ -185,14 +193,18 @@ function applyFieldDimensions() {
   const old = state.current.grid;
   const rows = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseRows.value) || old.rows)));
   const columns = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseColumns.value) || old.columns)));
-  const cells = Array(rows * columns).fill(state.current.palette[0].id);
-  for (let row = 0; row < Math.min(rows, old.rows); row += 1) {
-    for (let column = 0; column < Math.min(columns, old.columns); column += 1) cells[row * columns + column] = old.cells[row * old.columns + column];
-  }
-  state.current.grid = { rows, columns, cells };
+  if (rows !== old.rows || columns !== old.columns) state.current.grid = resizePatternGrid(old, rows, columns);
   state.current.preview.repeatX = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatX.value) || 1)));
   state.current.preview.repeatY = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatY.value) || 1)));
   state.current.title = elements.patternNameInput.value.trim() || "Unbenanntes Muster";
+}
+
+function previewFieldDimensions() {
+  applyFieldDimensions();
+  state.progress = Math.min(state.progress, getExpandedGrid(state.current).rows);
+  syncPatternFields();
+  renderCurrentPattern();
+  markUnsaved();
 }
 
 async function persistCurrentPattern() {
