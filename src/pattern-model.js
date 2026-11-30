@@ -123,6 +123,14 @@ export function expandPatternVariants(pattern) {
   }))];
 }
 
+export function insertRowAtTop(grid, colorId) {
+  return {
+    rows: grid.rows + 1,
+    columns: grid.columns,
+    cells: [...Array(grid.columns).fill(colorId), ...grid.cells]
+  };
+}
+
 export function resizePatternGrid(grid, rows, columns) {
   const nextRows = Math.max(1, Math.trunc(rows));
   const nextColumns = Math.max(1, Math.trunc(columns));

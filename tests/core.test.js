@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
 import { extractDominantColors, hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
-import { expandPatternVariants, getExpandedGrid, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
+import { expandPatternVariants, getExpandedGrid, insertRowAtTop, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
 
 test("all bundled patterns are valid", async () => {
   const files = ["patterns.json", "patterns-extra-a.json", "patterns-extra-b.json", "patterns-classic-weaves.json", "patterns-classic-weaves-extra.json", "patterns-mining.json"];
@@ -71,6 +71,15 @@ test("horizontal and vertical symmetry are reflected", () => {
       assert.equal(cells[row * columns + column], cells[(rows - 1 - row) * columns + column]);
     }
   }
+});
+
+test("inserting a top row shifts the complete image down without cropping", () => {
+  const grid = { rows: 2, columns: 3, cells: ["a", "b", "c", "d", "e", "f"] };
+  assert.deepEqual(insertRowAtTop(grid, "white"), {
+    rows: 3,
+    columns: 3,
+    cells: ["white", "white", "white", "a", "b", "c", "d", "e", "f"]
+  });
 });
 
 test("expanded grid repeats a base pattern", () => {

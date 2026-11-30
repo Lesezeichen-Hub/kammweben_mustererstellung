@@ -1,7 +1,7 @@
 import { generatePattern } from "./pattern-generator.js";
 import { createHistory, floodFill } from "./editor-tools.js";
 import { parseImagePattern } from "./image-pattern.js";
-import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
+import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, insertRowAtTop, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
 import { advanceRowProgress } from "./progress.js";
@@ -70,6 +70,7 @@ function bindEvents() {
   elements.editToggle.addEventListener("click", toggleEditing);
   elements.duplicatePattern.addEventListener("click", duplicateCurrentPattern);
   elements.deletePattern.addEventListener("click", deleteCurrentPattern);
+  elements.insertTopRow.addEventListener("click", insertTopRow);
   elements.clearRaster.addEventListener("click", clearRaster);
   elements.savePattern.addEventListener("click", persistCurrentPattern);
   elements.generatePattern.addEventListener("click", generateNewPattern);
@@ -118,6 +119,9 @@ function bindEvents() {
   elements.downloadPng.addEventListener("click", () => downloadPng(state.current, { scale: 3 }));
   elements.downloadJson.addEventListener("click", downloadCurrentJson);
   elements.importJson.addEventListener("click", () => elements.fileInput.click());
+  elements.patternImport.addEventListener("click", () => elements.fileInput.click());
+  elements.patternExportCurrent.addEventListener("click", downloadCurrentJson);
+  elements.patternExportAll.addEventListener("click", downloadWorkspace);
   elements.fileInput.addEventListener("change", importJson);
   elements.exportWorkspace.addEventListener("click", downloadWorkspace);
   elements.quickPrint.addEventListener("click", () => {
@@ -419,6 +423,20 @@ function createNewPattern() {
   showToast("Leeres Raster bereit. Farbe wählen und Kästchen anklicken.");
 }
 
+function insertTopRow() {
+  const expanded = getExpandedGrid(state.current);
+  state.history.push(state.current);
+  state.current.grid = insertRowAtTop(expanded, state.current.palette[0].id);
+  state.current.preview = { repeatX: 1, repeatY: 1 };
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
+  state.progress = state.progress + 1;
+  syncPatternFields();
+  renderCurrentPattern();
+  updateHistoryButtons();
+  markUnsaved();
+  showToast("Neue leere Reihe oben eingefügt. Das vorhandene Bild wurde vollständig nach unten verschoben.");
+}
+
 function clearRaster() {
   state.history.push(state.current);
   applyFieldDimensions();
@@ -642,24 +660,26 @@ async function importJson(event) {
   try {
     const payload = JSON.parse(await file.text());
     const candidates = Array.isArray(payload.patterns) ? payload.patterns : [payload];
-    let imported = 0;
-    for (const candidate of candidates) {
+    if (!candidates.length) throw new Error("Die Datei enthält keine Muster.");
+    const prepared = candidates.map((candidate) => {
       const result = validatePattern(candidate);
       if (!result.valid) throw new Error(`${candidate?.title || "Muster"}: ${result.errors.join(" ")}`);
       const pattern = normalizePattern(candidate);
       if (pattern.id.startsWith("curated-")) pattern.id = newCustomId();
       pattern.type = "custom";
-      await savePattern(pattern);
-      imported += 1;
-    }
+      return pattern;
+    });
+    const importedIds = new Set(prepared.map((pattern) => pattern.id));
+    for (const pattern of prepared) await savePattern(pattern);
     if (Array.isArray(payload.progress)) {
       for (const item of payload.progress) {
-        if (typeof item.patternId === "string" && Number.isFinite(Number(item.completedPicks))) await setProgress(item.patternId, item.completedPicks);
+        if (importedIds.has(item?.patternId) && Number.isFinite(Number(item.completedPicks))) await setProgress(item.patternId, item.completedPicks);
       }
     }
     state.custom = (await listPatterns()).map(normalizePattern);
     renderLibrary();
-    showToast(`${imported} Muster importiert.`);
+    await selectPattern(prepared[0]);
+    showToast(`${prepared.length} Muster importiert. ${prepared[0].title} ist geöffnet.`);
   } catch (error) {
     showToast(`Import abgebrochen: ${error.message}`, true);
   } finally {

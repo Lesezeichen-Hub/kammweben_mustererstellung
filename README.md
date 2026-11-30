@@ -31,7 +31,7 @@ Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
 - Der Editor bietet zusätzlich zum Farbkatalog einen nativen Farbauswahldialog, exakte Hexeingabe und benannte eigene Farben pro Muster. Pinsel-Drag, Flächenfüllung sowie Rückgängig/Wiederholen unterstützen das Zeichnen. Favoriten werden lokal gespeichert; Bilder können per Datei, Drag & Drop oder Zwischenablage mit Originalfarben importiert werden.
 - Recherchierte Bindungsklassen enthalten im Detail eine Quellen-URL und Lizenzangabe. Die Raster werden eigenständig gezeichnet; fremde Vorlagenbilder werden nicht eingebettet.
 - IndexedDB: eigene Muster, Fortschritt und lokale Sicherungspunkte im Browserprofil.
-- JSON: einzelnes Muster oder komplette lokale Sicherung importieren/exportieren.
+- JSON: aktuelles Muster oder komplette lokale Sammlung im Musterpanel importieren/exportieren. Sammlungen werden vor dem Schreiben vollständig validiert; fehlerhafte Dateien erzeugen keinen Teilimport.
 
 Browserdaten sind originspezifisch. Eine Lesezeichen-Hub-URL und die Direktöffnung über einen lokalen Server verwenden getrennte Browser-Speicherbereiche; deshalb ist „Sicherung“ als JSON-Export vorgesehen.
 
