@@ -13,7 +13,8 @@ const state = {
   selectedColor: "ivory",
   editing: false,
   filter: "all",
-  orientation: "landscape"
+  orientation: "landscape",
+  resizeSourceGrid: null
 };
 
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
@@ -114,6 +115,7 @@ async function selectPattern(pattern) {
   if (!pattern) return;
   state.current = clonePattern(pattern);
   state.currentId = pattern.id;
+  state.resizeSourceGrid = cloneGrid(pattern.grid);
   state.progress = await getProgress(pattern.id);
   state.editing = false;
   elements.patternCanvas.classList.remove("is-editing");
@@ -183,6 +185,7 @@ function editCell(event) {
   const row = Number(cell.dataset.row) % state.current.grid.rows;
   const column = Number(cell.dataset.column) % state.current.grid.columns;
   state.current.grid.cells[row * state.current.grid.columns + column] = state.selectedColor;
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
   renderCurrentPattern();
   markUnsaved();
 }
@@ -192,7 +195,7 @@ function applyFieldDimensions() {
   const rows = Math.max(2, Math.min(240, Math.trunc(Number(elements.totalRows.value) || expanded.rows)));
   const columns = Math.max(2, Math.min(160, Math.trunc(Number(elements.totalColumns.value) || expanded.columns)));
   if (rows !== expanded.rows || columns !== expanded.columns) {
-    state.current.grid = resizePatternGrid(expanded, rows, columns);
+    state.current.grid = resizePatternGrid(state.resizeSourceGrid ?? expanded, rows, columns);
     state.current.preview = { repeatX: 1, repeatY: 1 };
   }
   state.current.title = elements.patternNameInput.value.trim() || "Unbenanntes Muster";
@@ -214,6 +217,7 @@ async function persistCurrentPattern() {
   const result = validatePattern(state.current);
   if (!result.valid) return showToast(result.errors.join(" "), true);
   state.current = normalizePattern(state.current);
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
   await savePattern(state.current);
   state.custom = (await listPatterns()).map(normalizePattern);
   state.currentId = state.current.id;
@@ -227,6 +231,7 @@ async function persistCurrentPattern() {
 function createNewPattern() {
   state.current = createPattern({ id: newCustomId(), title: "Neues Muster", rows: 10, columns: 12, cells: Array(120).fill("ivory"), colors: palette, category: "custom", description: "Leeres Raster für ein eigenes Kammwebmuster. Kästchen anklicken, um sie einzufärben.", tags: ["leeres Raster", "eigene Vorlage"], repeatX: 1, repeatY: 1 });
   state.currentId = state.current.id;
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
   state.progress = 0;
   state.editing = true;
   elements.patternCanvas.classList.add("is-editing");
@@ -242,6 +247,7 @@ function clearRaster() {
   applyFieldDimensions();
   const emptyColor = state.current.palette[0].id;
   state.current.grid.cells = Array(state.current.grid.rows * state.current.grid.columns).fill(emptyColor);
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
   state.editing = true;
   elements.patternCanvas.classList.add("is-editing");
   elements.editToggle.textContent = "Fertig";
@@ -259,6 +265,7 @@ async function duplicateCurrentPattern() {
   copy.type = "custom";
   state.current = copy;
   state.currentId = copy.id;
+  state.resizeSourceGrid = cloneGrid(copy.grid);
   state.progress = 0;
   syncPatternFields();
   renderCurrentPattern();
@@ -288,6 +295,7 @@ async function generateNewPattern() {
       palette
     });
     state.currentId = state.current.id;
+    state.resizeSourceGrid = cloneGrid(state.current.grid);
     state.progress = 0;
     state.editing = false;
     syncPatternFields();
@@ -435,6 +443,10 @@ function showToast(message, error = false) {
   elements.toast.classList.add("is-visible");
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => elements.toast.classList.remove("is-visible"), 3200);
+}
+
+function cloneGrid(grid) {
+  return { rows: grid.rows, columns: grid.columns, cells: [...grid.cells] };
 }
 
 function safeFilename(value) {

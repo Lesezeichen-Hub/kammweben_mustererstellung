@@ -41,22 +41,22 @@ test("expanded grid repeats a base pattern", () => {
   assert.deepEqual(normalizePattern(pattern), pattern);
 });
 
-test("resizing stretches the complete pattern to the target size", () => {
+test("resizing continues the complete pattern without streaks", () => {
   const grid = { rows: 2, columns: 2, cells: ["a", "b", "c", "d"] };
   assert.deepEqual(resizePatternGrid(grid, 3, 3), {
     rows: 3,
     columns: 3,
-    cells: ["a", "b", "b", "c", "d", "d", "c", "d", "d"]
+    cells: ["a", "b", "a", "c", "d", "c", "a", "b", "a"]
   });
-  assert.deepEqual(resizePatternGrid(grid, 4, 2).cells, ["a", "b", "a", "b", "c", "d", "c", "d"]);
+  assert.deepEqual(resizePatternGrid(grid, 4, 2).cells, ["a", "b", "c", "d", "a", "b", "c", "d"]);
 });
 
-test("horizontal extension widens the pattern without changing row count", () => {
+test("horizontal extension repeats the pattern without changing row count", () => {
   const grid = { rows: 2, columns: 2, cells: ["a", "b", "c", "d"] };
   assert.deepEqual(resizePatternGrid(grid, 2, 5), {
     rows: 2,
     columns: 5,
-    cells: ["a", "a", "b", "b", "b", "c", "c", "d", "d", "d"]
+    cells: ["a", "b", "a", "b", "a", "c", "d", "c", "d", "c"]
   });
 });
 
