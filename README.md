@@ -28,7 +28,7 @@ Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
 
 - `data/patterns*.json`: versionierte, mitgelieferte Offline-Sammlung mit 37 nutzbaren Vorlagen (einschließlich erzeugter Varianten).
 - Der Bildparser wandelt PNG, JPEG, WebP, GIF oder SVG lokal per Canvas in frei wählbare waagerechte und senkrechte Rasterreihen um. Die Bilddaten verlassen den Browser nicht; 2–7 Modulpalettenfarben werden über den nächsten Farbwert zugeordnet, optional als Graustufen.
-- Der Editor bietet zusätzlich zum Farbkatalog einen nativen Farbauswahldialog, exakte Hexeingabe und benannte eigene Farben pro Muster.
+- Der Editor bietet zusätzlich zum Farbkatalog einen nativen Farbauswahldialog, exakte Hexeingabe und benannte eigene Farben pro Muster. Pinsel-Drag, Flächenfüllung sowie Rückgängig/Wiederholen unterstützen das Zeichnen. Favoriten werden lokal gespeichert; Bilder können per Datei, Drag & Drop oder Zwischenablage mit Originalfarben importiert werden.
 - Recherchierte Bindungsklassen enthalten im Detail eine Quellen-URL und Lizenzangabe. Die Raster werden eigenständig gezeichnet; fremde Vorlagenbilder werden nicht eingebettet.
 - IndexedDB: eigene Muster, Fortschritt und lokale Sicherungspunkte im Browserprofil.
 - JSON: einzelnes Muster oder komplette lokale Sicherung importieren/exportieren.

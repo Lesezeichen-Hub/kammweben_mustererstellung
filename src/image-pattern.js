@@ -7,7 +7,7 @@ export async function parseImagePattern(file, options = {}) {
   const image = await loadImage(file);
   const columns = clampInteger(options.columns, 2, 160, 24);
   const rows = clampInteger(options.rows, 2, 240, 24);
-  const chosenPalette = Array.isArray(options.palette) && options.palette.length ? options.palette : palette;
+  let chosenPalette = Array.isArray(options.palette) && options.palette.length ? options.palette : palette;
   const canvas = document.createElement("canvas");
   canvas.width = columns;
   canvas.height = rows;
@@ -20,6 +20,7 @@ export async function parseImagePattern(file, options = {}) {
   context.drawImage(image, 0, 0, columns, rows);
 
   const pixels = context.getImageData(0, 0, columns, rows).data;
+  if (options.originalColors) chosenPalette = extractDominantColors(pixels, options.colorCount ?? 8);
   const cells = [];
   for (let offset = 0; offset < pixels.length; offset += 4) {
     cells.push(nearestPaletteColor([pixels[offset], pixels[offset + 1], pixels[offset + 2]], chosenPalette).id);
@@ -53,6 +54,27 @@ export function nearestPaletteColor(rgb, colors) {
     }
   }
   return nearest;
+}
+
+export function extractDominantColors(data, count = 8) {
+  const bucket = new Map();
+  for (let offset = 0; offset < data.length; offset += 4) {
+    if (data[offset + 3] < 32) continue;
+    const red = data[offset] & 0xF0;
+    const green = data[offset + 1] & 0xF0;
+    const blue = data[offset + 2] & 0xF0;
+    const key = `${red},${green},${blue}`;
+    bucket.set(key, (bucket.get(key) ?? 0) + 1);
+  }
+  const dominant = [...bucket.entries()]
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, Math.max(2, Math.min(32, count)))
+    .map(([key], index) => {
+      const rgb = key.split(",").map(Number);
+      const hex = `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+      return { id: `image-${hex.slice(1)}`, name: `Bildfarbe ${index + 1}`, hex };
+    });
+  return dominant.length >= 2 ? dominant : [...dominant, { id: "image-background", name: "Hintergrund", hex: "#F2EBDD" }];
 }
 
 export function hexToRgb(hex) {

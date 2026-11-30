@@ -20,7 +20,9 @@ export function renderPatternSvg(pattern, options = {}) {
   });
 
   const labels = options.labels === false ? "" : rowAndColumnLabels(expanded, cellSize, gutter, currentRow);
-  const currentRowBand = currentRow < 0 ? "" : `<rect x="${gutter - 3}" y="${gutter + currentRow * cellSize - 3}" width="${expanded.columns * cellSize + 6}" height="${cellSize + 6}" fill="none" stroke="#FFCB70" stroke-width="3" rx="2" pointer-events="none"/>`;
+  const markerColor = options.markerColor ?? "#FFCB70";
+  const markerLabel = options.markerLabel === false ? "" : `<text x="${gutter - 12}" y="${gutter + currentRow * cellSize + cellSize * 0.68}" fill="${markerColor}" font-size="${Math.max(8, cellSize * 0.36)}" font-family="sans-serif" font-weight="700" text-anchor="end">→</text>`;
+  const currentRowBand = currentRow < 0 ? "" : `<rect x="${gutter - 3}" y="${gutter + currentRow * cellSize - 3}" width="${expanded.columns * cellSize + 6}" height="${cellSize + 6}" fill="none" stroke="${markerColor}" stroke-width="3" rx="2" pointer-events="none"/>${markerLabel}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}" data-pattern-id="${escapeXml(pattern.id)}"><title>${title}</title><rect width="100%" height="100%" fill="${options.background ?? "#111417"}"/>${labels}${cells.join("")}${currentRowBand}</svg>`;
 }

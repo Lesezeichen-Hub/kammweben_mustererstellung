@@ -1,8 +1,9 @@
 import { generatePattern } from "./pattern-generator.js";
+import { createHistory, floodFill } from "./editor-tools.js";
 import { parseImagePattern } from "./image-pattern.js";
 import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
-import { exportWorkspace, getProgress, listPatterns, removePattern, savePattern, setProgress } from "./storage.js";
+import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
 
 const state = {
@@ -17,7 +18,12 @@ const state = {
   orientation: "landscape",
   resizeSourceGrid: null,
   imageFile: null,
-  imagePreviewUrl: null
+  imagePreviewUrl: null,
+  favorites: new Set(),
+  paintTool: "paint",
+  painting: false,
+  strokeChanged: false,
+  history: createHistory()
 };
 
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
@@ -40,6 +46,7 @@ async function initialize() {
     const latestPatterns = sourcePatterns.filter((pattern, index) => sourcePatterns.findLastIndex((candidate) => candidate.id === pattern.id) === index);
     state.bundled = latestPatterns.flatMap(expandPatternVariants).map(normalizePattern);
     state.custom = await listPatterns().then((patterns) => patterns.map(normalizePattern));
+    state.favorites = new Set(await getSetting("favorites", []));
     bindEvents();
     renderLibrary();
     await selectPattern(state.bundled[0]);
@@ -67,7 +74,15 @@ function bindEvents() {
   elements.generatePattern.addEventListener("click", generateNewPattern);
   elements.generatorColors.addEventListener("input", syncGeneratorOutputs);
   elements.generatorRun.addEventListener("input", syncGeneratorOutputs);
-  elements.imageFile.addEventListener("change", selectImageFile);
+  elements.imageFile.addEventListener("change", (event) => setImageFile(event.target.files[0]));
+  elements.imageDrop.addEventListener("dragover", (event) => { event.preventDefault(); elements.imageDrop.classList.add("is-dragover"); });
+  elements.imageDrop.addEventListener("dragleave", () => elements.imageDrop.classList.remove("is-dragover"));
+  elements.imageDrop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    elements.imageDrop.classList.remove("is-dragover");
+    setImageFile(event.dataTransfer.files[0]);
+  });
+  window.addEventListener("paste", onPasteImage);
   elements.imageColors.addEventListener("input", () => elements.imageColorsOutput.textContent = elements.imageColors.value);
   elements.parseImage.addEventListener("click", convertImage);
   elements.totalRows.addEventListener("change", previewFieldDimensions);
@@ -75,8 +90,17 @@ function bindEvents() {
   elements.rowNext.addEventListener("click", () => moveProgress(1));
   elements.rowBack.addEventListener("click", () => moveProgress(-1));
   elements.rowReset.addEventListener("click", () => updateProgress(0));
-  elements.patternCanvas.addEventListener("click", editCell);
+  elements.patternCanvas.addEventListener("pointerdown", beginPaint);
+  elements.patternCanvas.addEventListener("pointermove", continuePaint);
+  window.addEventListener("pointerup", finishPaint);
+  elements.patternCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
+  document.querySelectorAll("[data-paint-tool]").forEach((button) => button.addEventListener("click", () => selectPaintTool(button.dataset.paintTool)));
+  elements.undoEdit.addEventListener("click", undoEdit);
+  elements.redoEdit.addEventListener("click", redoEdit);
+  window.addEventListener("keydown", onEditorShortcut);
   elements.patternList.addEventListener("click", async (event) => {
+    const favorite = event.target.closest("[data-favorite-id]");
+    if (favorite) return toggleFavorite(favorite.dataset.favoriteId);
     const button = event.target.closest("[data-pattern-id]");
     if (button) await selectPattern(allPatterns().find((pattern) => pattern.id === button.dataset.patternId));
   });
@@ -95,6 +119,10 @@ function bindEvents() {
   elements.importJson.addEventListener("click", () => elements.fileInput.click());
   elements.fileInput.addEventListener("change", importJson);
   elements.exportWorkspace.addEventListener("click", downloadWorkspace);
+  elements.quickPrint.addEventListener("click", () => {
+    openTool("print");
+    printCurrentPattern();
+  });
   elements.printPattern.addEventListener("click", printCurrentPattern);
   elements.printCellSize.addEventListener("input", updatePrintWarning);
   elements.printMargin.addEventListener("input", updatePrintWarning);
@@ -110,7 +138,10 @@ function allPatterns() {
 function renderLibrary() {
   const query = elements.patternSearch.value.trim().toLocaleLowerCase("de");
   const patterns = allPatterns().filter((pattern) => {
-    const typeMatches = state.filter === "all" || (state.filter === "custom" ? pattern.type !== "curated" : pattern.type === "curated");
+    const typeMatches = state.filter === "all"
+      || (state.filter === "custom" && pattern.type !== "curated")
+      || (state.filter === "curated" && pattern.type === "curated")
+      || (state.filter === "favorites" && state.favorites.has(pattern.id));
     const haystack = `${pattern.title} ${pattern.description} ${pattern.tags.join(" ")}`.toLocaleLowerCase("de");
     return typeMatches && (!query || haystack.includes(query));
   });
@@ -122,7 +153,15 @@ function patternListItem(pattern) {
   const sample = pattern.grid.cells.slice(0, 16);
   const expanded = getExpandedGrid(pattern);
   const cells = Array.from({ length: 16 }, (_, index) => `<span style="background:${colorMap.get(sample[index % sample.length]) ?? "#222"}"></span>`).join("");
-  return `<button type="button" class="pattern-item ${pattern.id === state.currentId ? "is-active" : ""}" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${expanded.columns} Spalten × ${expanded.rows} Reihen · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button>`;
+  const favorite = state.favorites.has(pattern.id);
+  return `<div class="pattern-item-wrap ${pattern.id === state.currentId ? "is-active" : ""}"><button type="button" class="pattern-item" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${expanded.columns} Spalten × ${expanded.rows} Reihen · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button><button type="button" class="favorite-button ${favorite ? "is-favorite" : ""}" data-favorite-id="${escapeHtml(pattern.id)}" title="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-label="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-pressed="${favorite}">${favorite ? "★" : "☆"}</button></div>`;
+}
+
+async function toggleFavorite(patternId) {
+  if (state.favorites.has(patternId)) state.favorites.delete(patternId);
+  else state.favorites.add(patternId);
+  await setSetting("favorites", [...state.favorites]);
+  renderLibrary();
 }
 
 async function selectPattern(pattern) {
@@ -130,6 +169,8 @@ async function selectPattern(pattern) {
   state.current = clonePattern(pattern);
   state.currentId = pattern.id;
   state.resizeSourceGrid = cloneGrid(pattern.grid);
+  state.history.clear();
+  updateHistoryButtons();
   state.progress = await getProgress(pattern.id);
   state.editing = false;
   elements.patternCanvas.classList.remove("is-editing");
@@ -164,7 +205,7 @@ function syncPatternFields() {
 function renderCurrentPattern() {
   const expanded = getExpandedGrid(state.current);
   const currentRow = expanded.rows ? Math.min(state.progress % expanded.rows, expanded.rows - 1) : 0;
-  elements.patternCanvas.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: responsiveCellSize(expanded.columns) });
+  elements.patternCanvas.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: responsiveCellSize(expanded.columns), markerLabel: false });
   elements.currentRow.textContent = currentRow + 1;
   elements.progressTotal.textContent = `von ${expanded.rows}`;
   elements.progressFill.style.width = `${Math.min(100, (state.progress / Math.max(1, expanded.rows)) * 100)}%`;
@@ -199,10 +240,12 @@ function addCustomColor() {
   if (state.current.palette.length >= 32) return showToast("Ein Muster kann höchstens 32 Farben enthalten.", true);
   const name = elements.customColorName.value.trim() || hex;
   const id = `custom-${hex.slice(1).toLowerCase()}-${Date.now()}`;
+  state.history.push(state.current);
   state.current.palette.push({ id, name, hex });
   state.selectedColor = id;
   state.resizeSourceGrid = cloneGrid(state.current.grid);
   renderPalette();
+  updateHistoryButtons();
   markUnsaved();
   elements.customColorHex.value = hex;
   elements.customColorPicker.value = hex;
@@ -231,16 +274,93 @@ function toggleEditing() {
   elements.editHint.textContent = state.editing ? "Klick auf ein Kästchen füllt es mit der gewählten Farbe" : "Bearbeiten wählen oder direkt auf ein Kästchen klicken";
 }
 
-function editCell(event) {
+function selectPaintTool(tool) {
+  state.paintTool = tool;
+  document.querySelectorAll("[data-paint-tool]").forEach((button) => button.classList.toggle("is-active", button.dataset.paintTool === tool));
+  elements.editHint.textContent = tool === "fill" ? "Fläche anklicken, um zusammenhängende Zellen zu füllen" : "Klicken oder ziehen, um Kästchen zu malen";
+}
+
+function beginPaint(event) {
   const cell = event.target.closest(".pattern-cell");
-  if (!cell) return;
+  if (!cell || event.button !== 0) return;
+  event.preventDefault();
   if (!state.editing) toggleEditing();
+  state.history.push(state.current);
+  state.painting = state.paintTool === "paint";
+  state.strokeChanged = false;
+  const changed = paintCell(cell);
+  state.strokeChanged = changed;
+  if (state.paintTool === "fill") finishPaint();
+}
+
+function continuePaint(event) {
+  if (!state.painting || event.buttons !== 1) return;
+  const cell = event.target.closest(".pattern-cell");
+  if (cell) state.strokeChanged = paintCell(cell) || state.strokeChanged;
+}
+
+function finishPaint() {
+  if (!state.painting && !state.strokeChanged) return;
+  state.painting = false;
+  if (!state.strokeChanged) state.history.discardLast();
+  updateHistoryButtons();
+  state.strokeChanged = false;
+}
+
+function paintCell(cell) {
   const row = Number(cell.dataset.row) % state.current.grid.rows;
   const column = Number(cell.dataset.column) % state.current.grid.columns;
-  state.current.grid.cells[row * state.current.grid.columns + column] = state.selectedColor;
+  let changed;
+  if (state.paintTool === "fill") {
+    changed = floodFill(state.current.grid, row, column, state.selectedColor);
+  } else {
+    const index = row * state.current.grid.columns + column;
+    changed = state.current.grid.cells[index] !== state.selectedColor;
+    state.current.grid.cells[index] = state.selectedColor;
+  }
+  if (changed) {
+    state.resizeSourceGrid = cloneGrid(state.current.grid);
+    renderCurrentPattern();
+    markUnsaved();
+  }
+  return changed;
+}
+
+function undoEdit() {
+  const previous = state.history.undo(state.current);
+  if (!previous) return;
+  restoreEditorPattern(previous);
+}
+
+function redoEdit() {
+  const next = state.history.redo(state.current);
+  if (!next) return;
+  restoreEditorPattern(next);
+}
+
+function restoreEditorPattern(pattern) {
+  state.current = normalizePattern(pattern);
   state.resizeSourceGrid = cloneGrid(state.current.grid);
+  syncPatternFields();
   renderCurrentPattern();
+  updateHistoryButtons();
   markUnsaved();
+}
+
+function updateHistoryButtons() {
+  elements.undoEdit.disabled = !state.history.canUndo;
+  elements.redoEdit.disabled = !state.history.canRedo;
+}
+
+function onEditorShortcut(event) {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  if (event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    event.shiftKey ? redoEdit() : undoEdit();
+  } else if (event.key.toLowerCase() === "y") {
+    event.preventDefault();
+    redoEdit();
+  }
 }
 
 function applyFieldDimensions() {
@@ -255,10 +375,12 @@ function applyFieldDimensions() {
 }
 
 function previewFieldDimensions() {
+  state.history.push(state.current);
   applyFieldDimensions();
   state.progress = Math.min(state.progress, getExpandedGrid(state.current).rows);
   syncPatternFields();
   renderCurrentPattern();
+  updateHistoryButtons();
   markUnsaved();
 }
 
@@ -297,6 +419,7 @@ function createNewPattern() {
 }
 
 function clearRaster() {
+  state.history.push(state.current);
   applyFieldDimensions();
   const emptyColor = state.current.palette[0].id;
   state.current.grid.cells = Array(state.current.grid.rows * state.current.grid.columns).fill(emptyColor);
@@ -308,6 +431,7 @@ function clearRaster() {
   markUnsaved();
   syncPatternFields();
   renderCurrentPattern();
+  updateHistoryButtons();
   showToast("Raster geleert. Farbe wählen und neu füllen.");
 }
 
@@ -334,8 +458,7 @@ async function deleteCurrentPattern() {
   showToast("Muster gelöscht.");
 }
 
-function selectImageFile(event) {
-  const file = event.target.files[0];
+function setImageFile(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) return showToast("Bitte eine Bilddatei wählen.", true);
   if (file.size > 15 * 1024 * 1024) return showToast("Das Bild darf höchstens 15 MB groß sein.", true);
@@ -346,20 +469,35 @@ function selectImageFile(event) {
   elements.imagePreview.hidden = false;
   elements.parseImage.disabled = false;
   elements.parseImage.textContent = `${file.name} umwandeln`;
+  openTool("image");
+}
+
+function onPasteImage(event) {
+  const item = [...(event.clipboardData?.items ?? [])].find((entry) => entry.type.startsWith("image/"));
+  if (!item) return;
+  const file = item.getAsFile();
+  if (file) {
+    event.preventDefault();
+    setImageFile(file);
+    showToast("Bild aus der Zwischenablage geladen.");
+  }
 }
 
 async function convertImage() {
   if (!state.imageFile) return;
   const maxColors = Math.max(2, Math.min(7, Number(elements.imageColors.value) || 4));
   let imagePalette = palette.slice(0, maxColors);
-  if (elements.imageGrayscale.checked) imagePalette = grayscalePalette(maxColors);
+  if (elements.imageOriginalColors.checked) imagePalette = [{ ...palette[0] }];
+  else if (elements.imageGrayscale.checked) imagePalette = grayscalePalette(maxColors);
   elements.parseImage.disabled = true;
   elements.parseImage.textContent = "Raster wird erzeugt…";
   try {
     state.current = await parseImagePattern(state.imageFile, {
       columns: elements.imageColumns.value,
       rows: elements.imageRows.value,
-      palette: imagePalette
+      palette: imagePalette,
+      originalColors: elements.imageOriginalColors.checked,
+      colorCount: maxColors
     });
     state.currentId = state.current.id;
     state.resizeSourceGrid = cloneGrid(state.current.grid);
@@ -480,7 +618,7 @@ function preparePrintSheet() {
   elements.printTitle.textContent = state.current.title;
   elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
   const printTarget = elements.printPatternCanvas;
-  printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF" });
+  printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF", markerColor: "#D58A00", markerLabel: true });
   printTarget.querySelector("svg").style.width = `${expanded.columns * cellMm + 12}mm`;
   elements.printFooter.innerHTML = elements.printLegend.checked ? `<span>Farbpalette</span><span class="legend">${state.current.palette.map((color) => `<span class="legend-item"><i class="legend-swatch" style="background:${color.hex}"></i>${escapeHtml(color.name)}</span>`).join("")}</span>` : "";
 }

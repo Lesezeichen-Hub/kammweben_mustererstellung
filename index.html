@@ -31,6 +31,7 @@
         <button type="button" class="filter-chip is-active" data-filter="all">Alle</button>
         <button type="button" class="filter-chip" data-filter="curated">Klassen</button>
         <button type="button" class="filter-chip" data-filter="custom">Eigene</button>
+        <button type="button" class="filter-chip" data-filter="favorites">★ Favoriten</button>
       </div>
       <div id="pattern-list" class="pattern-list" aria-live="polite"></div>
       <div class="library-footer">
@@ -47,6 +48,13 @@
           <h2 id="pattern-title">Muster wird geladen</h2>
         </div>
         <div class="toolbar-actions">
+          <div class="editor-tools" role="group" aria-label="Malwerkzeuge">
+            <button type="button" id="paint-tool" class="tool-button is-active" data-paint-tool="paint" title="Pinsel" aria-label="Pinsel">●</button>
+            <button type="button" id="fill-tool" class="tool-button" data-paint-tool="fill" title="Flächenfüllung" aria-label="Flächenfüllung">▦</button>
+          </div>
+          <button type="button" id="undo-edit" class="icon-button" title="Rückgängig" aria-label="Rückgängig" disabled>↶</button>
+          <button type="button" id="redo-edit" class="icon-button" title="Wiederholen" aria-label="Wiederholen" disabled>↷</button>
+          <button type="button" id="quick-print" class="primary-button print-button" title="Aktuelles Muster auf A4 drucken">Drucken <span>A4</span></button>
           <button type="button" id="edit-toggle" class="secondary-button">Bearbeiten</button>
           <button type="button" id="duplicate-pattern" class="icon-button" title="Muster duplizieren" aria-label="Muster duplizieren">&#10697;</button>
           <button type="button" id="delete-pattern" class="icon-button danger" title="Eigenes Muster löschen" aria-label="Eigenes Muster löschen">&#215;</button>
@@ -137,6 +145,7 @@
           <label class="field"><span>Reihen senkrecht</span><input id="image-rows" type="number" min="2" max="240" value="32"></label>
         </div>
         <label class="field"><span>Rasterfarben <output id="image-colors-output">4</output></span><input id="image-colors" type="range" min="2" max="7" value="4"></label>
+        <label class="check-field"><input id="image-original-colors" type="checkbox"><span>Originalfarben aus dem Bild übernehmen</span></label>
         <label class="check-field"><input id="image-grayscale" type="checkbox"><span>Vorher schwarzweiß filtern</span></label>
         <button type="button" id="parse-image" class="primary-button full-width" disabled>Raster erzeugen</button>
         <p class="field-note">Die Umwandlung geschieht vollständig lokal im Browser. Helle Bereiche werden der Naturfarbe zugeordnet.</p>

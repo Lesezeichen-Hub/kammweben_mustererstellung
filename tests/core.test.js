@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
-import { hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
+import { extractDominantColors, hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
 import { expandPatternVariants, getExpandedGrid, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
 
 test("all bundled patterns are valid", async () => {
@@ -46,6 +46,15 @@ test("image parser assigns pixels to the nearest weaving color", () => {
   assert.equal(nearestPaletteColor([240, 235, 220], colors).id, "light");
   assert.deepEqual(hexToRgb("#356D74"), [53, 109, 116]);
   assert.throws(() => hexToRgb("#XYZ"), /Ungültiger Hexwert/);
+});
+
+test("image parser extracts dominant original colors", () => {
+  const pixels = new Uint8ClampedArray([
+    250, 10, 10, 255, 249, 11, 11, 255,
+    10, 200, 20, 255, 240, 10, 10, 255
+  ]);
+  const colors = extractDominantColors(pixels, 2);
+  assert.deepEqual(colors.map((color) => color.hex), ["#F00000", "#00C010"]);
 });
 
 test("generator returns the same raster for the same seed", () => {
