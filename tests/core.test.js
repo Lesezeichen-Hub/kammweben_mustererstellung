@@ -2,17 +2,40 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
-import { getExpandedGrid, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
+import { expandPatternVariants, getExpandedGrid, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
 
 test("all bundled patterns are valid", async () => {
-  const files = ["patterns.json", "patterns-extra-a.json", "patterns-extra-b.json"];
+  const files = ["patterns.json", "patterns-extra-a.json", "patterns-extra-b.json", "patterns-classic-weaves.json", "patterns-classic-weaves-extra.json", "patterns-mining.json"];
   const databases = await Promise.all(files.map(async (file) => JSON.parse(await readFile(new URL(`../data/${file}`, import.meta.url), "utf8"))));
-  const patterns = databases.flatMap((database) => database.patterns);
-  assert.equal(patterns.length, 20);
+  const allSourcePatterns = databases.flatMap((database) => database.patterns);
+  const sourcePatterns = allSourcePatterns.filter((pattern, index) => allSourcePatterns.findLastIndex((candidate) => candidate.id === pattern.id) === index);
+  const patterns = sourcePatterns.flatMap(expandPatternVariants);
+  assert.equal(sourcePatterns.length, 36);
+  assert.equal(patterns.length, 37);
   databases.forEach((database) => assert.equal(database.schemaVersion, 1));
   patterns.forEach((pattern) => {
     const result = validatePattern(pattern);
     assert.equal(result.valid, true, `${pattern.id}: ${result.errors.join(" ")}`);
+    if (pattern.id.startsWith("classic-")) {
+      assert.match(pattern.source?.url ?? "", /^https:\/\//);
+      assert.ok(pattern.source?.license);
+    }
+  });
+});
+
+test("hammer and pick has single and repeated variants", async () => {
+  const database = JSON.parse(await readFile(new URL("../data/patterns-mining.json", import.meta.url), "utf8"));
+  const base = database.patterns.find((item) => item.id === "classic-hammer-pick");
+  const [single, repeated] = expandPatternVariants(base);
+  assert.equal(single.grid.rows, 17);
+  assert.equal(single.grid.columns, 17);
+  assert.deepEqual(single.preview, { repeatX: 1, repeatY: 1 });
+  assert.equal(repeated.id, "classic-hammer-pick-repeat");
+  assert.deepEqual(repeated.preview, { repeatX: 3, repeatY: 2 });
+  assert.deepEqual(getExpandedGrid(repeated), {
+    cells: getExpandedGrid(repeated).cells,
+    rows: 34,
+    columns: 51
   });
 });
 

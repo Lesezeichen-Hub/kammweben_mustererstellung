@@ -26,7 +26,8 @@ Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
 
 ## Daten
 
-- `data/patterns.json`: versionierte, mitgelieferte Offline-Sammlung.
+- `data/patterns*.json`: versionierte, mitgelieferte Offline-Sammlung mit 37 nutzbaren Vorlagen (einschließlich erzeugter Varianten).
+- Recherchierte Bindungsklassen enthalten im Detail eine Quellen-URL und Lizenzangabe. Die Raster werden eigenständig gezeichnet; fremde Vorlagenbilder werden nicht eingebettet.
 - IndexedDB: eigene Muster, Fortschritt und lokale Sicherungspunkte im Browserprofil.
 - JSON: einzelnes Muster oder komplette lokale Sicherung importieren/exportieren.
 

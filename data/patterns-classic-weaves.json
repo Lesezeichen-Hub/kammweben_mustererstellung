@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "description": "Eigene Rasterumsetzungen gängiger Webbindungen auf Basis öffentlich dokumentierter Bindungsklassen.",
+  "patterns": [
+    {
+      "schemaVersion":1,"id":"classic-plain-weave","title":"Leinwandbindung","technique":"comb-weaving","type":"curated","description":"Die einfache Wechselbindung: Kette und Schuss wechseln regelmäßig Position und Farbe.","tags":["leinwand","grundbindung","einfach"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":4,"columns":4,"cells":["ink","ivory","ink","ivory","ivory","ink","ivory","ink","ink","ivory","ink","ivory","ivory","ink","ivory","ink"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null,
+      "source":{"title":"Leinwandbindung (schematisch), Salino01","url":"https://commons.wikimedia.org/wiki/File:Leinwandbindung.svg","license":"CC BY-SA 3.0","note":"Eigene Farbraster-Umsetzung der Bindungsklasse."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-22-twill","title":"Köper 2/2","technique":"comb-weaving","type":"curated","description":"Ausgewogene diagonale Köperlinien im Wechsel von zwei hellen und zwei dunklen Positionen.","tags":["köper","2/2","diagonal"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"moss","name":"Moos","hex":"#687A55"}],
+      "grid":{"rows":4,"columns":4,"cells":["moss","moss","ivory","ivory","ivory","moss","moss","ivory","ivory","ivory","moss","moss","moss","ivory","ivory","moss"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null,
+      "source":{"title":"2/2-Köper, Jauncourt","url":"https://commons.wikimedia.org/wiki/File:22twill.png","license":"CC BY-SA 3.0","note":"Eigene Farbraster-Umsetzung der Bindungsregel."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-31-twill","title":"Köper 3/1","technique":"comb-weaving","type":"curated","description":"Dreiergruppen bilden eine ausgeprägte, steilere diagonale Köperlinie.","tags":["köper","3/1","diagonal"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"blue","name":"Blau","hex":"#365A8D"}],
+      "grid":{"rows":4,"columns":4,"cells":["blue","blue","blue","ivory","ivory","blue","blue","blue","blue","ivory","blue","blue","blue","blue","ivory","blue"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null,
+      "source":{"title":"3/1-Köper, Jauncourt","url":"https://commons.wikimedia.org/wiki/File:31twill.png","license":"CC BY-SA 3.0","note":"Eigene Farbraster-Umsetzung der Bindungsregel."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-basket","title":"Korbbindung","technique":"comb-weaving","type":"curated","description":"Zweiergruppen bilden ein klares Geflecht aus horizontalen und vertikalen Blöcken.","tags":["korb","grundbindung","block"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":4,"columns":4,"cells":["oxide","oxide","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","oxide","oxide"]},
+      "preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null,
+      "source":{"title":"Basketweave texture, Cmglee","url":"https://commons.wikimedia.org/wiki/File:Basketweave-texture.svg","license":"CC BY-SA 4.0","note":"Eigenständig als 2/2-Blockraster umgesetzt."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-panama","title":"Panamabindung 3/3","technique":"comb-weaving","type":"curated","description":"Dreiergruppen erzeugen eine größere, ruhigere Panama- oder Korbstruktur.","tags":["panama","korb","block"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"teal","name":"Petrol","hex":"#356D74"}],
+      "grid":{"rows":6,"columns":6,"cells":["teal","teal","teal","ivory","ivory","ivory","teal","teal","teal","ivory","ivory","ivory","teal","teal","teal","ivory","ivory","ivory","ivory","ivory","ivory","teal","teal","teal","ivory","ivory","ivory","teal","teal","teal","ivory","ivory","ivory","teal","teal","teal"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Panama – splot tkacki, Bastianowa","url":"https://commons.wikimedia.org/wiki/File:Panama_tk.svg","license":"CC BY-SA 2.5","note":"Eigenständige 3/3-Blockvariante der dokumentierten Bindungsklasse."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-houndstooth","title":"Hahnentritt",
+      "technique":"comb-weaving","type":"curated","description":"Der klassische gebrochene 2/2-Köper mit kleinen, hakigen Hahnentrittformen.","tags":["hahnentritt","köper","klassisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":8,"columns":8,"cells":["ink","ink","ivory","ivory","ink","ink","ivory","ivory","ink","ivory","ivory","ivory","ink","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ink","ink","ivory","ink","ink","ink","ivory","ink","ink","ink","ink","ink","ivory","ivory","ink","ink","ivory","ivory","ink","ivory","ivory","ivory","ink","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ink","ink","ivory","ink","ink","ink","ivory","ink","ink","ink"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Houndstooth check weave, PKM","url":"https://commons.wikimedia.org/wiki/File:Houndstooth_check_weave.png","license":"Public Domain","note":"Eigene Rasterumsetzung des gebrochenen 2/2-Köpers."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-herringbone","title":"Grätenköper","technique":"comb-weaving","type":"curated","description":"Zwei gespiegelte Köperrichtungen bilden die charakteristische Fischgrätkante.","tags":["grätenköper","köper","fischgrät"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"moss","name":"Moos","hex":"#687A55"}],
+      "grid":{"rows":8,"columns":8,"cells":["moss","moss","ivory","ivory","ivory","ivory","moss","moss","ivory","moss","moss","ivory","ivory","moss","moss","ivory","ivory","ivory","moss","moss","moss","moss","ivory","ivory","moss","ivory","ivory","moss","moss","ivory","ivory","moss","moss","ivory","ivory","moss","moss","ivory","ivory","moss","ivory","ivory","moss","moss","moss","moss","ivory","ivory","ivory","moss","moss","ivory","ivory","moss","moss","ivory","moss","moss","ivory","ivory","ivory","ivory","moss","moss"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Weaving structures and twill variants, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigenständig aus der gespiegelten 2/2-Köperregel konstruiert."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-broken-twill","title":"Gebrochener Köper","technique":"comb-weaving","type":"curated","description":"Die Diagonale wird nach jedem kleinen Abschnitt umgekehrt und wirkt dadurch gestuft und lebhaft.","tags":["köper","gebrochen","geometrisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":8,"columns":8,"cells":["oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","ivory","oxide","oxide","ivory","oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","oxide","oxide","ivory","ivory","oxide","ivory","ivory","oxide","ivory","oxide","oxide","ivory","oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","ivory","oxide","oxide","ivory","oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","oxide","oxide","ivory","ivory","oxide","ivory","ivory","oxide","ivory","oxide","oxide","ivory"]},
+      "preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Weaving patterns, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigenständige gebrochene Variante des allgemeinen 2/2-Köpers."}
+    }
+  ]
+}

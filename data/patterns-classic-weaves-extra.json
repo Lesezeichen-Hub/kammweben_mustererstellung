@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "description": "Weitere eigene Rasterumsetzungen etablierter Webbindungen und Farbmuster.",
+  "patterns": [
+    {
+      "schemaVersion":1,"id":"classic-13-twill","title":"Köper 1/3","technique":"comb-weaving","type":"curated","description":"Die helle Gegenrichtung des 3/1-Köpers ergibt feinere, versetzte Diagonalen.","tags":["köper","1/3","diagonal"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"blue","name":"Blau","hex":"#365A8D"}],
+      "grid":{"rows":4,"columns":4,"cells":["ivory","blue","blue","blue","blue","ivory","blue","blue","blue","blue","ivory","blue","blue","blue","blue","ivory"]},"preview":{"repeatX":5,"repeatY":5},"seed":null,"generator":null,
+      "source":{"title":"Twill weave structure, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigene Umkehrung der 3/1-Köperregel."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-diamond-twill","title":"Diamantköper","technique":"comb-weaving","type":"curated","description":"Gespiegelte Köperrichtungen treffen sich zu rautenförmigen Diagonalen.","tags":["köper","raute","symmetrisch"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":8,"columns":8,"cells":["oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide","ivory","oxide","oxide","ivory","ivory","oxide","oxide","ivory","ivory","ivory","oxide","oxide","oxide","oxide","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","oxide","oxide","oxide","oxide","ivory","ivory","ivory","oxide","oxide","ivory","ivory","oxide","oxide","ivory","oxide","oxide","ivory","ivory","ivory","ivory","oxide","oxide"]},"preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Twill patterns, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigene Symmetrieableitung aus 2/2-Köper."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-waffle","title":"Waffelmuster","technique":"comb-weaving","type":"curated","description":"Konzentrische Rechtecke bilden eine gewebte Waffelstruktur mit heller Mitte.","tags":["waffel","rahmen","textur"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"teal","name":"Petrol","hex":"#356D74"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":8,"columns":8,"cells":["ink","ink","ink","ink","ink","ink","ink","ink","ink","teal","teal","teal","teal","teal","teal","ink","ink","teal","ivory","ivory","ivory","ivory","teal","ink","ink","teal","ivory","ink","ink","ivory","teal","ink","ink","teal","ivory","ink","ink","ivory","teal","ink","ink","teal","ivory","ivory","ivory","ivory","teal","ink","ink","teal","teal","teal","teal","teal","teal","ink","ink","ink","ink","ink","ink","ink","ink","ink"]},"preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Waffle weave patterns, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigenes dekoratives, rasterbasiertes Waffelmotiv."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-warp-rib","title":"Längsrips","technique":"comb-weaving","type":"curated","description":"Lange Farbkanäle laufen parallel in Richtung der Kette.","tags":["rips","längs","streifen"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"},{"id":"ochre","name":"Ocker","hex":"#D29A36"}],
+      "grid":{"rows":2,"columns":6,"cells":["ink","ivory","ochre","ivory","ink","ivory","ink","ivory","ochre","ivory","ink","ivory"]},"preview":{"repeatX":4,"repeatY":12},"seed":null,"generator":null,
+      "source":{"title":"Längsrips, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:L%C3%A4ngsrips_1.jpg","license":"Dateispezifische freie Lizenz","note":"Eigenes Farbraster nach dem Längsrippen-Prinzip."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-weft-rib","title":"Querrips","technique":"comb-weaving","type":"curated","description":"Breite horizontale Rippen werden durch versetzte Schussgruppen betont.","tags":["rips","quer","streifen"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"moss","name":"Moos","hex":"#687A55"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":6,"columns":2,"cells":["moss","moss","ivory","ivory","ink","ink","ink","ink","ivory","ivory","moss","moss"]},"preview":{"repeatX":10,"repeatY":4},"seed":null,"generator":null,
+      "source":{"title":"Rips weave structures, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigenes Farbraster nach dem Querrippen-Prinzip."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-pepita","title":"Pepita klein","technique":"comb-weaving","type":"curated","description":"Ein feiner, kleinteiliger Hahnentritt mit kurzen diagonalen Kanten.","tags":["pepita","hahnentritt","kleinrapport"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"}],
+      "grid":{"rows":4,"columns":4,"cells":["ink","ivory","ivory","ink","ivory","ink","ivory","ink","ivory","ivory","ink","ink","ink","ink","ivory","ivory"]},"preview":{"repeatX":6,"repeatY":6},"seed":null,"generator":null,
+      "source":{"title":"Houndstooth pattern, public-domain reference by PKM","url":"https://commons.wikimedia.org/wiki/File:Houndstooth_check_weave.png","license":"Public Domain","note":"Eigenständig verkleinerte Pepita-Variante des Hahnentrittprinzips."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-gingham","title":"Vichykaro","technique":"comb-weaving","type":"curated","description":"Klassisches Karo aus Überlagerung heller, mittlerer und dunkler Streifen.","tags":["vichy","karo","farbwechsel"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"},{"id":"clay","name":"Ziegel hell","hex":"#D98B7D"}],
+      "grid":{"rows":8,"columns":8,"cells":["ivory","ivory","clay","clay","oxide","oxide","clay","clay","ivory","ivory","clay","clay","oxide","oxide","clay","clay","clay","clay","clay","clay","oxide","oxide","oxide","oxide","clay","clay","clay","clay","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","oxide","clay","clay","clay","clay","oxide","oxide","oxide","oxide","clay","clay","clay","clay","oxide","oxide","oxide","oxide"]},"preview":{"repeatX":3,"repeatY":3},"seed":null,"generator":null,
+      "source":{"title":"Weaving and checked color patterns, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/Category:Weaving_patterns","license":"Dateispezifische freie Lizenzen","note":"Eigenes Farbkaro nach dem allgemeinen Vichy-Prinzip."}
+    },
+    {
+      "schemaVersion":1,"id":"classic-hammer-pick","title":"Hammer und Schlägel (Bergmannszeichen)","technique":"comb-weaving","type":"curated","description":"Gekreuzter Hammer und Schlägel/Eisen als klassisches Zeichen des Bergbaus. Der Hammerkopf liegt links, das spitze Eisen zeigt nach rechts.","tags":["bergmann","hammer","schlägel","bergbau","symbol"],
+      "palette":[{"id":"ivory","name":"Natur","hex":"#F2EBDD"},{"id":"ink","name":"Schwarz","hex":"#181A1D"},{"id":"oxide","name":"Oxidrot","hex":"#B54735"}],
+      "grid":{"rows":17,"columns":17,"cells":["ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","oxide","oxide","oxide","ivory","ivory","ivory","ivory","ink","ink","ink","ink","ink","ink","ivory","ivory","oxide","oxide","oxide","oxide","oxide","oxide","ivory","ivory","ivory","ink","ink","ink","ink","ink","ink","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","oxide","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory"]},
+      "preview":{"repeatX":1,"repeatY":1},"seed":null,"generator":null,
+      "source":{"title":"Hammer und Schlägel nach DIN 21800, Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:Schlaegel_und_Eisen_nach_DIN_21800.svg","license":"Dateispezifische freie Lizenz","note":"Eigenständig als 17×17-Raster gezeichnet; kein fremdes Bild eingebettet."},
+      "variants":[{"id":"classic-hammer-pick-repeat","title":"Hammer & Schlägel wiederholt","description":"Das Bergmannszeichen als automatisch wiederholtes Flächenmuster, dreimal waagerecht und zweimal senkrecht.","tags":["bergmann","hammer","schlägel","bergbau","wiederholung"],"repeatX":3,"repeatY":2}]
+    }
+  ]
+}

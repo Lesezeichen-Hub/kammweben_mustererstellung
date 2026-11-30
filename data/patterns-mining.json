@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "description": "Kammweb-Raster des gemeinfreien Bergmannszeichens nach DIN 21800.",
+  "patterns": [
+    {
+      "schemaVersion": 1,
+      "id": "classic-hammer-pick",
+      "title": "Hammer und Schlägel (Bergmannszeichen)",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Direkter 17×17-Rasterabdruck des Bergmannszeichens nach DIN 21800: gekreuzter Schlägel und Eisen in der offiziellen Ausrichtung.",
+      "tags": ["bergmann", "hammer", "schlägel", "bergbau", "DIN 21800"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "ink", "name": "Schwarz", "hex": "#181A1D" }
+      ],
+      "grid": {
+        "rows": 17,
+        "columns": 17,
+        "cells": [
+          "ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ink","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ink","ink","ink","ink","ivory","ivory","ivory","ink","ink","ink","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ink","ink","ink","ink","ivory","ivory","ivory","ivory","ink","ink","ink","ink","ivory","ivory","ivory",
+          "ivory","ivory","ink","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ink","ivory","ivory","ivory",
+          "ivory","ink","ink","ink","ink","ink","ivory","ivory","ivory","ivory","ivory","ink","ink","ink","ink","ivory","ivory",
+          "ivory","ink","ink","ivory","ivory","ink","ink","ivory","ivory","ivory","ink","ink","ivory","ink","ink","ivory","ivory",
+          "ivory","ivory","ink","ivory","ivory","ivory","ink","ink","ivory","ink","ink","ivory","ivory","ivory","ivory","ink","ivory",
+          "ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ink","ink","ink","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ink","ivory","ivory","ivory",
+          "ivory","ivory","ink","ink","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ink","ivory","ivory","ivory",
+          "ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory","ivory"
+        ]
+      },
+      "preview": { "repeatX": 1, "repeatY": 1 },
+      "seed": null,
+      "generator": null,
+      "source": {
+        "title": "Schlägel und Eisen nach DIN 21800, Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Schlaegel_und_Eisen_nach_DIN_21800.svg",
+        "license": "Public Domain",
+        "note": "Öffentliches DIN-21800-Zeichen direkt auf 17×17 Raster übertragen; kein fremdes Bild eingebettet."
+      },
+      "variants": [
+        {
+          "id": "classic-hammer-pick-repeat",
+          "title": "Hammer & Schlägel wiederholt",
+          "description": "Das DIN-21800-Bergmannszeichen als automatisch wiederholtes Flächenmuster, dreimal waagerecht und zweimal senkrecht.",
+          "tags": ["bergmann", "hammer", "schlägel", "bergbau", "DIN 21800", "wiederholung"],
+          "repeatX": 3,
+          "repeatY": 2
+        }
+      ]
+    }
+  ]
+}

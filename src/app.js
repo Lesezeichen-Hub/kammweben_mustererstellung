@@ -1,5 +1,5 @@
 import { generatePattern } from "./pattern-generator.js";
-import { clonePattern, createPattern, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
+import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, listPatterns, removePattern, savePattern, setProgress } from "./storage.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
@@ -26,11 +26,16 @@ async function initialize() {
     const responses = await Promise.all([
       fetch("./data/patterns.json", { cache: "no-store" }),
       fetch("./data/patterns-extra-a.json", { cache: "no-store" }),
-      fetch("./data/patterns-extra-b.json", { cache: "no-store" })
+      fetch("./data/patterns-extra-b.json", { cache: "no-store" }),
+      fetch("./data/patterns-classic-weaves.json", { cache: "no-store" }),
+      fetch("./data/patterns-classic-weaves-extra.json", { cache: "no-store" }),
+      fetch("./data/patterns-mining.json", { cache: "no-store" })
     ]);
     if (responses.some((response) => !response.ok)) throw new Error("Eine Musterbibliothek konnte nicht geladen werden.");
     const databases = await Promise.all(responses.map((response) => response.json()));
-    state.bundled = databases.flatMap((database) => database.patterns).map(normalizePattern);
+    const sourcePatterns = databases.flatMap((database) => database.patterns);
+    const latestPatterns = sourcePatterns.filter((pattern, index) => sourcePatterns.findLastIndex((candidate) => candidate.id === pattern.id) === index);
+    state.bundled = latestPatterns.flatMap(expandPatternVariants).map(normalizePattern);
     state.custom = await listPatterns().then((patterns) => patterns.map(normalizePattern));
     bindEvents();
     renderLibrary();
@@ -131,6 +136,11 @@ function syncPatternFields() {
   elements.patternKind.textContent = pattern.type === "curated" ? "Gebundene Mustersammlung" : pattern.type === "generated" ? "Generiertes Muster" : "Eigene Fassung";
   elements.patternTitle.textContent = pattern.title;
   elements.patternDescription.textContent = pattern.description || "Eigene Rastervorlage für Kammweben oder Webbrett.";
+  const sourceUrl = safeExternalUrl(pattern.source?.url);
+  elements.patternReference.innerHTML = sourceUrl
+    ? `Quelle: <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(pattern.source.title)}</a><span>${escapeHtml(pattern.source.license)} · ${escapeHtml(pattern.source.note)}</span>`
+    : "";
+  elements.patternReference.hidden = !sourceUrl;
   elements.patternTags.innerHTML = pattern.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
   const expanded = getExpandedGrid(pattern);
   elements.patternNameInput.value = pattern.title;
@@ -447,6 +457,15 @@ function showToast(message, error = false) {
 
 function cloneGrid(grid) {
   return { rows: grid.rows, columns: grid.columns, cells: [...grid.cells] };
+}
+
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
 }
 
 function safeFilename(value) {

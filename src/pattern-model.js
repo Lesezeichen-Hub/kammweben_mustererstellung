@@ -110,6 +110,19 @@ export function getExpandedGrid(pattern) {
   return { cells: expanded, rows: rows * repeatY, columns: columns * repeatX };
 }
 
+export function expandPatternVariants(pattern) {
+  const variants = Array.isArray(pattern.variants) ? pattern.variants : [];
+  return [pattern, ...variants.map((variant) => ({
+    ...pattern,
+    id: variant.id,
+    title: variant.title,
+    description: variant.description ?? pattern.description,
+    tags: variant.tags ?? pattern.tags,
+    preview: { repeatX: variant.repeatX, repeatY: variant.repeatY },
+    variants: undefined
+  }))];
+}
+
 export function resizePatternGrid(grid, rows, columns) {
   const nextRows = Math.max(1, Math.trunc(rows));
   const nextColumns = Math.max(1, Math.trunc(columns));
