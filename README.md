@@ -1,0 +1,37 @@
+# Kammweb Musterstudio
+
+Offlinefähiges Lesezeichen-Hub-Modul für visuelle Kammweb-/Webbrett-Muster. Die App enthält eine gebündelte Sammlung gängiger, selbst erstellter Rasterklassen, einen reproduzierbaren Zufallsgenerator, Reihenfortschritt, lokale eigene Muster sowie A4-, SVG-, PNG- und JSON-Export.
+
+## Rasterbedeutung
+
+Eine Zelle steht für eine sichtbare Farbposition in einer Schussreihe. Das Raster ist eine Arbeits- und Sichtvorlage, keine automatisch nachweisbare Faden-, Kamm- oder Schubmechanik-Anweisung. Historische oder regionale Zuschreibungen werden bewusst nicht behauptet.
+
+## Lokal im Lesezeichen-Hub
+
+1. Lesezeichen-Hub starten.
+2. Unter den Modulen diesen Ordner als lokalen Modulpfad eintragen:
+   `C:\Users\A92220317\Documents\div_git\kammweben_mustererstellung`
+3. Das Start-Lesezeichen öffnet `/modules/{id}/index.html`.
+
+Das Modul verwendet ausschließlich relative Pfade und benötigt keine Hub-API. Das Verzeichnis kann auch als GitHub-Katalogmodul oder ZIP mit der Repository-Wurzel `index.html` verteilt werden. Die Versionsprüfung verwendet `version.json`.
+
+## Entwicklung
+
+```powershell
+npm test
+npm run serve
+```
+
+Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
+
+## Daten
+
+- `data/patterns.json`: versionierte, mitgelieferte Offline-Sammlung.
+- IndexedDB: eigene Muster, Fortschritt und lokale Sicherungspunkte im Browserprofil.
+- JSON: einzelnes Muster oder komplette lokale Sicherung importieren/exportieren.
+
+Browserdaten sind originspezifisch. Eine Lesezeichen-Hub-URL und die Direktöffnung über einen lokalen Server verwenden getrennte Browser-Speicherbereiche; deshalb ist „Sicherung“ als JSON-Export vorgesehen.
+
+## Druck
+
+A4-Hoch- oder Querformat wird im Werkzeugbereich gewählt. Die Druckansicht nutzt bewusst weißen Hintergrund und schwarze Beschriftungen, während die App selbst ein dunkles Arbeitsdesign verwendet. Farben und Raster werden mit `print-color-adjust: exact` ausgegeben. Die Option „Auf eine A4-Seite einpassen“ skaliert immer so, dass das vollständige gewählte Raster auf einem Blatt bleibt.

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "description": "Selbst erstellte gängige Rasterklassen für Kammweben und Webbrett. Keine technische Fadenanweisung.",
+  "patterns": [
+    {
+      "schemaVersion": 1,
+      "id": "curated-zickzack-01",
+      "title": "Klassischer Zickzack",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Ein kontraststarker Rapport aus auf- und absteigenden diagonalen Linien.",
+      "tags": ["geometrisch", "bordüre", "kontrast"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "oxide", "name": "Oxidrot", "hex": "#B54735" },
+        { "id": "ink", "name": "Schwarz", "hex": "#181A1D" }
+      ],
+      "grid": { "rows": 8, "columns": 8, "cells": ["ivory","ivory","ivory","oxide","oxide","ivory","ivory","ivory","ivory","ivory","oxide","ink","ink","oxide","ivory","ivory","ivory","oxide","ink","ivory","ivory","ink","oxide","ivory","oxide","ink","ivory","ivory","ivory","ivory","ink","oxide","ivory","ink","oxide","ivory","ivory","oxide","ink","ivory","ivory","ivory","ink","oxide","oxide","ink","ivory","ivory","ivory","ivory","ivory","ink","oxide","ink","ivory","ivory","ivory","ivory","ivory","ivory","oxide","ivory","ivory","ivory"] },
+      "preview": { "repeatX": 3, "repeatY": 2 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-diamant-01",
+      "title": "Doppelter Diamant",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Symmetrische Rauten mit ruhiger Mitte und markanter Kontur.",
+      "tags": ["raute", "symmetrisch", "bordüre"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "blue", "name": "Blau", "hex": "#365A8D" },
+        { "id": "ochre", "name": "Ocker", "hex": "#D29A36" }
+      ],
+      "grid": { "rows": 7, "columns": 7, "cells": ["ivory","ivory","ivory","blue","ivory","ivory","ivory","ivory","ivory","blue","ochre","blue","ivory","ivory","ivory","blue","ochre","ivory","ochre","blue","ivory","blue","ochre","ivory","blue","ivory","ochre","blue","ivory","blue","ochre","ivory","ochre","blue","ivory","ivory","ivory","blue","ochre","blue","ivory","ivory","ivory","ivory","ivory","blue","ivory","ivory","ivory"] },
+      "preview": { "repeatX": 3, "repeatY": 3 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-streifen-01",
+      "title": "Breite Streifen",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Einfacher, gut ablesbarer Streifenrapport für erste Arbeiten.",
+      "tags": ["einfach", "streifen", "anfänger"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "moss", "name": "Moos", "hex": "#687A55" },
+        { "id": "oxide", "name": "Oxidrot", "hex": "#B54735" }
+      ],
+      "grid": { "rows": 4, "columns": 6, "cells": ["ivory","ivory","moss","moss","oxide","oxide","ivory","ivory","moss","moss","oxide","oxide","ivory","ivory","moss","moss","oxide","oxide","ivory","ivory","moss","moss","oxide","oxide"] },
+      "preview": { "repeatX": 4, "repeatY": 8 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-schach-01",
+      "title": "Schachbrett",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Versetzte Zweierblöcke mit deutlichem Schachbrett-Rhythmus.",
+      "tags": ["schach", "klar", "kleinrapport"],
+      "palette": [
+        { "id": "ink", "name": "Schwarz", "hex": "#181A1D" },
+        { "id": "ochre", "name": "Ocker", "hex": "#D29A36" }
+      ],
+      "grid": { "rows": 4, "columns": 4, "cells": ["ochre","ochre","ink","ink","ochre","ochre","ink","ink","ink","ink","ochre","ochre","ink","ink","ochre","ochre"] },
+      "preview": { "repeatX": 6, "repeatY": 6 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-treppe-01",
+      "title": "Treppenband",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Blockige Stufen bilden ein rhythmisches Band ohne dünne Diagonalen.",
+      "tags": ["treppe", "band", "geometrisch"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "teal", "name": "Petrol", "hex": "#356D74" },
+        { "id": "ink", "name": "Schwarz", "hex": "#181A1D" }
+      ],
+      "grid": { "rows": 6, "columns": 6, "cells": ["ink","teal","teal","ivory","ivory","ivory","ink","teal","teal","ivory","ivory","ivory","ink","ink","teal","teal","ivory","ivory","ivory","ink","ink","teal","teal","ivory","ivory","ivory","ink","ink","teal","teal","ivory","ivory","ivory","ink","ink","teal"] },
+      "preview": { "repeatX": 4, "repeatY": 5 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-fischgraet-01",
+      "title": "Fischgrät",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Gespiegelte kurze Diagonalen erzeugen den charakteristischen Grätverlauf.",
+      "tags": ["fischgrät", "diagonal", "textur"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "moss", "name": "Moos", "hex": "#687A55" },
+        { "id": "ink", "name": "Schwarz", "hex": "#181A1D" }
+      ],
+      "grid": { "rows": 6, "columns": 8, "cells": ["ink","ivory","ivory","moss","moss","ivory","ivory","ink","ivory","ink","ivory","ivory","moss","ivory","ink","ivory","ivory","ivory","ink","ivory","ivory","ink","ivory","ivory","ivory","ivory","ink","moss","moss","ink","ivory","ivory","ivory","ink","ivory","moss","moss","ivory","ink","ivory","ink","ivory","ivory","moss","moss","ivory","ivory","ink"] },
+      "preview": { "repeatX": 3, "repeatY": 4 },
+      "seed": null,
+      "generator": null
+    },
+    {
+      "schemaVersion": 1,
+      "id": "curated-pfeil-01",
+      "title": "Pfeilborte",
+      "technique": "comb-weaving",
+      "type": "curated",
+      "description": "Wiederholte, nach oben gerichtete Pfeile als robuste Bortenform.",
+      "tags": ["pfeil", "borte", "symmetrisch"],
+      "palette": [
+        { "id": "ivory", "name": "Natur", "hex": "#F2EBDD" },
+        { "id": "oxide", "name": "Oxidrot", "hex": "#B54735" },
+        { "id": "ochre", "name": "Ocker", "hex": "#D29A36" }
+      ],
+      "grid": { "rows": 7, "columns": 9, "cells": ["ivory","ivory","ivory","ivory","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","ochre","oxide","ivory","ivory","ivory","ivory","ivory","oxide","ochre","ochre","ochre","oxide","ivory","ivory","ivory","oxide","ochre","ivory","ochre","ivory","ochre","oxide","ivory","oxide","ochre","ivory","ivory","ochre","ivory","ivory","ochre","oxide","ivory","ivory","ivory","oxide","ochre","oxide","ivory","ivory","ivory","ivory","ivory","ivory","ivory","oxide","ivory","ivory","ivory","ivory"] },
+      "preview": { "repeatX": 3, "repeatY": 3 },
+      "seed": null,
+      "generator": null
+    }
+  ]
+}

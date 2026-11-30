@@ -1,0 +1,435 @@
+import { generatePattern } from "./pattern-generator.js";
+import { clonePattern, createPattern, getExpandedGrid, normalizePattern, palette, validatePattern } from "./pattern-model.js";
+import { downloadPng, downloadSvg } from "./pattern-renderer.js";
+import { exportWorkspace, getProgress, listPatterns, removePattern, savePattern, setProgress } from "./storage.js";
+import { renderPatternSvg } from "./pattern-renderer.js";
+
+const state = {
+  bundled: [],
+  custom: [],
+  current: null,
+  currentId: null,
+  progress: 0,
+  selectedColor: "ivory",
+  editing: false,
+  filter: "all",
+  orientation: "landscape"
+};
+
+const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
+
+await initialize();
+
+async function initialize() {
+  try {
+    const response = await fetch("./data/patterns.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Musterbibliothek konnte nicht geladen werden (${response.status}).`);
+    const database = await response.json();
+    state.bundled = database.patterns.map(normalizePattern);
+    state.custom = await listPatterns().then((patterns) => patterns.map(normalizePattern));
+    bindEvents();
+    renderLibrary();
+    await selectPattern(state.bundled[0]);
+  } catch (error) {
+    showToast(error.message || "Die Anwendung konnte nicht gestartet werden.", true);
+    elements.patternTitle.textContent = "Start fehlgeschlagen";
+  }
+}
+
+function bindEvents() {
+  elements.patternSearch.addEventListener("input", renderLibrary);
+  document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
+    state.filter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((item) => item.classList.toggle("is-active", item === button));
+    renderLibrary();
+  }));
+  document.querySelectorAll("[data-tool-tab]").forEach((button) => button.addEventListener("click", () => openTool(button.dataset.toolTab)));
+  document.querySelectorAll("[data-orientation]").forEach((button) => button.addEventListener("click", () => setOrientation(button.dataset.orientation)));
+  elements.newPattern.addEventListener("click", createNewPattern);
+  elements.editToggle.addEventListener("click", toggleEditing);
+  elements.duplicatePattern.addEventListener("click", duplicateCurrentPattern);
+  elements.deletePattern.addEventListener("click", deleteCurrentPattern);
+  elements.clearRaster.addEventListener("click", clearRaster);
+  elements.savePattern.addEventListener("click", persistCurrentPattern);
+  elements.generatePattern.addEventListener("click", generateNewPattern);
+  elements.generatorColors.addEventListener("input", syncGeneratorOutputs);
+  elements.generatorRun.addEventListener("input", syncGeneratorOutputs);
+  elements.rowNext.addEventListener("click", () => moveProgress(1));
+  elements.rowBack.addEventListener("click", () => moveProgress(-1));
+  elements.rowReset.addEventListener("click", () => updateProgress(0));
+  elements.patternCanvas.addEventListener("click", editCell);
+  elements.patternList.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-pattern-id]");
+    if (button) await selectPattern(allPatterns().find((pattern) => pattern.id === button.dataset.patternId));
+  });
+  elements.palettePicker.addEventListener("click", (event) => {
+    const swatch = event.target.closest("[data-color-id]");
+    if (!swatch) return;
+    state.selectedColor = swatch.dataset.colorId;
+    renderPalette();
+  });
+  elements.downloadSvg.addEventListener("click", () => downloadSvg(state.current));
+  elements.downloadPng.addEventListener("click", () => downloadPng(state.current, { scale: 3 }));
+  elements.downloadJson.addEventListener("click", downloadCurrentJson);
+  elements.importJson.addEventListener("click", () => elements.fileInput.click());
+  elements.fileInput.addEventListener("change", importJson);
+  elements.exportWorkspace.addEventListener("click", downloadWorkspace);
+  elements.printPattern.addEventListener("click", printCurrentPattern);
+  elements.printCellSize.addEventListener("input", updatePrintWarning);
+  elements.printMargin.addEventListener("input", updatePrintWarning);
+  elements.printMode.addEventListener("change", updatePrintWarning);
+  window.addEventListener("beforeprint", preparePrintSheet);
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-portrait", "print-landscape"));
+}
+
+function allPatterns() {
+  return [...state.custom, ...state.bundled];
+}
+
+function renderLibrary() {
+  const query = elements.patternSearch.value.trim().toLocaleLowerCase("de");
+  const patterns = allPatterns().filter((pattern) => {
+    const typeMatches = state.filter === "all" || (state.filter === "custom" ? pattern.type !== "curated" : pattern.type === "curated");
+    const haystack = `${pattern.title} ${pattern.description} ${pattern.tags.join(" ")}`.toLocaleLowerCase("de");
+    return typeMatches && (!query || haystack.includes(query));
+  });
+  elements.patternList.innerHTML = patterns.length ? patterns.map(patternListItem).join("") : '<p class="field-note">Keine Muster gefunden.</p>';
+}
+
+function patternListItem(pattern) {
+  const colorMap = new Map(pattern.palette.map((color) => [color.id, color.hex]));
+  const sample = pattern.grid.cells.slice(0, 16);
+  const cells = Array.from({ length: 16 }, (_, index) => `<span style="background:${colorMap.get(sample[index % sample.length]) ?? "#222"}"></span>`).join("");
+  return `<button type="button" class="pattern-item ${pattern.id === state.currentId ? "is-active" : ""}" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${pattern.grid.columns} × ${pattern.grid.rows} · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button>`;
+}
+
+async function selectPattern(pattern) {
+  if (!pattern) return;
+  state.current = clonePattern(pattern);
+  state.currentId = pattern.id;
+  state.progress = await getProgress(pattern.id);
+  state.editing = false;
+  elements.patternCanvas.classList.remove("is-editing");
+  elements.editToggle.textContent = "Bearbeiten";
+  state.selectedColor = pattern.palette[0]?.id ?? "ivory";
+  syncPatternFields();
+  renderCurrentPattern();
+  renderLibrary();
+}
+
+function syncPatternFields() {
+  const pattern = state.current;
+  elements.patternKind.textContent = pattern.type === "curated" ? "Gebundene Mustersammlung" : pattern.type === "generated" ? "Generiertes Muster" : "Eigene Fassung";
+  elements.patternTitle.textContent = pattern.title;
+  elements.patternDescription.textContent = pattern.description || "Eigene Rastervorlage für Kammweben oder Webbrett.";
+  elements.patternTags.innerHTML = pattern.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
+  elements.patternNameInput.value = pattern.title;
+  elements.baseRows.value = pattern.grid.rows;
+  elements.baseColumns.value = pattern.grid.columns;
+  elements.repeatX.value = pattern.preview.repeatX;
+  elements.repeatY.value = pattern.preview.repeatY;
+  elements.patternSize.textContent = `${pattern.grid.columns} × ${pattern.grid.rows} Grundkachel`;
+  elements.patternRepeat.textContent = `Rapport ${pattern.preview.repeatX} × ${pattern.preview.repeatY}`;
+  elements.deletePattern.disabled = pattern.type === "curated";
+  renderPalette();
+}
+
+function renderCurrentPattern() {
+  const expanded = getExpandedGrid(state.current);
+  const currentRow = expanded.rows ? Math.min(state.progress % expanded.rows, expanded.rows - 1) : 0;
+  elements.patternCanvas.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: responsiveCellSize(expanded.columns) });
+  elements.currentRow.textContent = currentRow + 1;
+  elements.progressTotal.textContent = `von ${expanded.rows}`;
+  elements.progressFill.style.width = `${Math.min(100, (state.progress / Math.max(1, expanded.rows)) * 100)}%`;
+  elements.progressFill.parentElement.setAttribute("title", `${state.progress} abgeschlossene Reihen`);
+  updatePrintWarning();
+}
+
+function responsiveCellSize(columns) {
+  const available = Math.max(260, elements.patternCanvas.clientWidth - 70);
+  return Math.max(10, Math.min(30, Math.floor(available / columns)));
+}
+
+function renderPalette() {
+  elements.palettePicker.innerHTML = state.current.palette.map((color) => `<button type="button" class="color-swatch ${state.selectedColor === color.id ? "is-active" : ""}" data-color-id="${escapeHtml(color.id)}" style="--swatch:${color.hex}" title="${escapeHtml(color.name)}" aria-label="${escapeHtml(color.name)}" aria-pressed="${state.selectedColor === color.id}"></button>`).join("");
+}
+
+function openTool(name) {
+  document.querySelectorAll("[data-tool-tab]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.toolTab === name)));
+  document.querySelectorAll("[data-tool-view]").forEach((view) => {
+    const active = view.dataset.toolView === name;
+    view.hidden = !active;
+    view.classList.toggle("is-active", active);
+  });
+}
+
+function toggleEditing() {
+  state.editing = !state.editing;
+  elements.patternCanvas.classList.toggle("is-editing", state.editing);
+  elements.editToggle.textContent = state.editing ? "Fertig" : "Bearbeiten";
+  elements.editHint.textContent = state.editing ? "Klick auf ein Kästchen füllt es mit der gewählten Farbe" : "Bearbeiten wählen oder direkt auf ein Kästchen klicken";
+}
+
+function editCell(event) {
+  const cell = event.target.closest(".pattern-cell");
+  if (!cell) return;
+  if (!state.editing) toggleEditing();
+  const row = Number(cell.dataset.row) % state.current.grid.rows;
+  const column = Number(cell.dataset.column) % state.current.grid.columns;
+  state.current.grid.cells[row * state.current.grid.columns + column] = state.selectedColor;
+  renderCurrentPattern();
+  markUnsaved();
+}
+
+function applyFieldDimensions() {
+  const old = state.current.grid;
+  const rows = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseRows.value) || old.rows)));
+  const columns = Math.max(1, Math.min(40, Math.trunc(Number(elements.baseColumns.value) || old.columns)));
+  const cells = Array(rows * columns).fill(state.current.palette[0].id);
+  for (let row = 0; row < Math.min(rows, old.rows); row += 1) {
+    for (let column = 0; column < Math.min(columns, old.columns); column += 1) cells[row * columns + column] = old.cells[row * old.columns + column];
+  }
+  state.current.grid = { rows, columns, cells };
+  state.current.preview.repeatX = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatX.value) || 1)));
+  state.current.preview.repeatY = Math.max(1, Math.min(12, Math.trunc(Number(elements.repeatY.value) || 1)));
+  state.current.title = elements.patternNameInput.value.trim() || "Unbenanntes Muster";
+}
+
+async function persistCurrentPattern() {
+  applyFieldDimensions();
+  if (state.current.type === "curated") state.current.id = newCustomId();
+  state.current.type = "custom";
+  state.current.updatedAt = new Date().toISOString();
+  const result = validatePattern(state.current);
+  if (!result.valid) return showToast(result.errors.join(" "), true);
+  state.current = normalizePattern(state.current);
+  await savePattern(state.current);
+  state.custom = (await listPatterns()).map(normalizePattern);
+  state.currentId = state.current.id;
+  renderLibrary();
+  syncPatternFields();
+  renderCurrentPattern();
+  showToast("Eigene Fassung lokal gespeichert.");
+  elements.saveStatus.textContent = "Gespeichert";
+}
+
+function createNewPattern() {
+  state.current = createPattern({ id: newCustomId(), title: "Neues Muster", rows: 10, columns: 12, cells: Array(120).fill("ivory"), colors: palette, category: "custom", description: "Leeres Raster für ein eigenes Kammwebmuster. Kästchen anklicken, um sie einzufärben.", tags: ["leeres Raster", "eigene Vorlage"], repeatX: 2, repeatY: 2 });
+  state.currentId = state.current.id;
+  state.progress = 0;
+  state.editing = true;
+  elements.patternCanvas.classList.add("is-editing");
+  elements.editToggle.textContent = "Fertig";
+  syncPatternFields();
+  renderCurrentPattern();
+  openTool("pattern");
+  elements.patternNameInput.focus();
+  showToast("Leeres Raster bereit. Farbe wählen und Kästchen anklicken.");
+}
+
+function clearRaster() {
+  applyFieldDimensions();
+  const emptyColor = state.current.palette[0].id;
+  state.current.grid.cells = Array(state.current.grid.rows * state.current.grid.columns).fill(emptyColor);
+  state.editing = true;
+  elements.patternCanvas.classList.add("is-editing");
+  elements.editToggle.textContent = "Fertig";
+  state.progress = 0;
+  markUnsaved();
+  syncPatternFields();
+  renderCurrentPattern();
+  showToast("Raster geleert. Farbe wählen und neu füllen.");
+}
+
+async function duplicateCurrentPattern() {
+  const copy = clonePattern(state.current);
+  copy.id = newCustomId();
+  copy.title = `${copy.title} · Kopie`;
+  copy.type = "custom";
+  state.current = copy;
+  state.currentId = copy.id;
+  state.progress = 0;
+  syncPatternFields();
+  renderCurrentPattern();
+  showToast("Kopie erzeugt. Speichern legt sie lokal ab.");
+}
+
+async function deleteCurrentPattern() {
+  if (state.current.type === "curated") return;
+  if (!window.confirm(`„${state.current.title}“ lokal löschen?`)) return;
+  await removePattern(state.current.id);
+  state.custom = (await listPatterns()).map(normalizePattern);
+  await selectPattern(state.bundled[0]);
+  showToast("Muster gelöscht.");
+}
+
+async function generateNewPattern() {
+  try {
+    state.current = generatePattern({
+      seed: Number(elements.generatorSeed.value) || (Date.now() >>> 0),
+      rows: elements.generatorRows.value,
+      columns: elements.generatorColumns.value,
+      symmetry: elements.generatorSymmetry.value,
+      maxColors: elements.generatorColors.value,
+      maxRunLength: elements.generatorRun.value,
+      repeatX: 2,
+      repeatY: 2,
+      palette
+    });
+    state.currentId = state.current.id;
+    state.progress = 0;
+    state.editing = false;
+    syncPatternFields();
+    renderCurrentPattern();
+    renderLibrary();
+    openTool("pattern");
+    showToast("Zufallsmuster erzeugt. Noch nicht gespeichert.");
+  } catch (error) {
+    showToast(error.message, true);
+  }
+}
+
+function syncGeneratorOutputs() {
+  elements.generatorColorsOutput.textContent = elements.generatorColors.value;
+  elements.generatorRunOutput.textContent = elements.generatorRun.value;
+}
+
+async function moveProgress(delta) {
+  await updateProgress(state.progress + delta);
+}
+
+async function updateProgress(value) {
+  const total = getExpandedGrid(state.current).rows;
+  state.progress = Math.max(0, Math.min(total, Math.trunc(value)));
+  await setProgress(state.current.id, state.progress);
+  renderCurrentPattern();
+  elements.saveStatus.textContent = state.progress >= total ? "Muster fertig" : `${state.progress} Reihen abgeschlossen`;
+}
+
+function setOrientation(orientation) {
+  state.orientation = orientation;
+  document.querySelectorAll("[data-orientation]").forEach((button) => button.classList.toggle("is-active", button.dataset.orientation === orientation));
+  updatePrintWarning();
+}
+
+function updatePrintWarning() {
+  if (!state.current) return;
+  const expanded = getExpandedGrid(state.current);
+  const pageWidth = state.orientation === "landscape" ? 277 : 190;
+  const pageHeight = state.orientation === "landscape" ? 190 : 277;
+  const margin = Number(elements.printMargin.value) || 10;
+  const requested = Number(elements.printCellSize.value) || 6;
+  const fitLimit = Math.floor(Math.min((pageWidth - margin * 2) / expanded.columns, (pageHeight - margin * 2 - 38) / expanded.rows) * 10) / 10;
+  const tooSmall = fitLimit < 3;
+  elements.printWarning.classList.toggle("is-warning", tooSmall);
+  elements.printWarning.textContent = tooSmall
+    ? `A4 wird eng: höchstens ${fitLimit.toFixed(1)} mm je Zelle. Weniger Wiederholungen wählen.`
+    : elements.printMode.value === "true-size"
+      ? `Zellgröße ${requested} mm; bei Bedarf automatisch auf ${fitLimit.toFixed(1)} mm und damit ein A4-Blatt begrenzt.`
+      : `Einpassung ergibt etwa ${fitLimit.toFixed(1)} mm je Zelle auf einem A4-Blatt.`;
+}
+
+function printCurrentPattern() {
+  preparePrintSheet();
+  const style = document.getElementById("print-page-style") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "print-page-style" }));
+  style.textContent = `@page { size: A4 ${state.orientation}; margin: ${Number(elements.printMargin.value) || 10}mm; }`;
+  window.print();
+}
+
+function preparePrintSheet() {
+  if (!state.current) return;
+  const expanded = getExpandedGrid(state.current);
+  const margin = Number(elements.printMargin.value) || 10;
+  const pageWidth = (state.orientation === "landscape" ? 297 : 210) - margin * 2;
+  const pageHeight = (state.orientation === "landscape" ? 210 : 297) - margin * 2;
+  const fitSize = Math.min((pageWidth - 10) / expanded.columns, (pageHeight - 42) / expanded.rows);
+  const cellMm = elements.printMode.value === "true-size" ? Math.min(Number(elements.printCellSize.value) || 6, fitSize) : fitSize;
+  const cellPx = Math.max(8, cellMm * 3.7795);
+  const currentRow = elements.printCurrent.checked ? state.progress % expanded.rows : -1;
+  const sheet = elements.printSheet;
+  document.body.classList.toggle("print-portrait", state.orientation === "portrait");
+  document.body.classList.toggle("print-landscape", state.orientation === "landscape");
+  sheet.classList.toggle("true-size", elements.printMode.value === "true-size");
+  sheet.classList.toggle("no-legend", !elements.printLegend.checked);
+  elements.printTitle.textContent = state.current.title;
+  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen · ${state.current.grid.rows} × ${state.current.grid.columns} Grundkachel`;
+  const printTarget = elements.printPatternCanvas;
+  printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF" });
+  printTarget.querySelector("svg").style.width = `${expanded.columns * cellMm + 12}mm`;
+  elements.printFooter.innerHTML = elements.printLegend.checked ? `<span>Farbpalette</span><span class="legend">${state.current.palette.map((color) => `<span class="legend-item"><i class="legend-swatch" style="background:${color.hex}"></i>${escapeHtml(color.name)}</span>`).join("")}</span>` : "";
+}
+
+function downloadCurrentJson() {
+  const blob = new Blob([JSON.stringify(state.current, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `${safeFilename(state.current.title)}.json`);
+}
+
+async function downloadWorkspace() {
+  const backup = await exportWorkspace();
+  downloadBlob(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }), `kammweb-sicherung-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+async function importJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const payload = JSON.parse(await file.text());
+    const candidates = Array.isArray(payload.patterns) ? payload.patterns : [payload];
+    let imported = 0;
+    for (const candidate of candidates) {
+      const result = validatePattern(candidate);
+      if (!result.valid) throw new Error(`${candidate?.title || "Muster"}: ${result.errors.join(" ")}`);
+      const pattern = normalizePattern(candidate);
+      if (pattern.id.startsWith("curated-")) pattern.id = newCustomId();
+      pattern.type = "custom";
+      await savePattern(pattern);
+      imported += 1;
+    }
+    if (Array.isArray(payload.progress)) {
+      for (const item of payload.progress) {
+        if (typeof item.patternId === "string" && Number.isFinite(Number(item.completedPicks))) await setProgress(item.patternId, item.completedPicks);
+      }
+    }
+    state.custom = (await listPatterns()).map(normalizePattern);
+    renderLibrary();
+    showToast(`${imported} Muster importiert.`);
+  } catch (error) {
+    showToast(`Import abgebrochen: ${error.message}`, true);
+  } finally {
+    elements.fileInput.value = "";
+  }
+}
+
+function markUnsaved() {
+  elements.saveStatus.textContent = "Ungespeicherte Änderungen";
+}
+
+function newCustomId() {
+  const suffix = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `local-${suffix}`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function showToast(message, error = false) {
+  elements.toast.textContent = message;
+  elements.toast.style.background = error ? "#f0a18e" : "";
+  elements.toast.classList.add("is-visible");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => elements.toast.classList.remove("is-visible"), 3200);
+}
+
+function safeFilename(value) {
+  return value.normalize("NFKD").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "muster";
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]);
+}

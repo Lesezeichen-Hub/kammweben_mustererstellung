@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Kammweb Musterstudio</title>
+  <link rel="stylesheet" href="./styles/app.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Kammweben / Webbrett</p>
+        <h1>Musterstudio</h1>
+      </div>
+      <div class="header-status"><span class="status-dot"></span><span id="save-status">Offline bereit</span></div>
+    </header>
+
+    <aside class="library-panel" aria-label="Musterbibliothek">
+      <div class="library-heading">
+        <div><span class="section-number">01</span><h2>Bibliothek</h2></div>
+        <button class="icon-button" id="new-pattern" type="button" title="Leeres Raster erstellen" aria-label="Leeres Raster erstellen">+</button>
+      </div>
+      <label class="search-field">
+        <span>Suche</span>
+        <input id="pattern-search" type="search" placeholder="Name oder Eigenschaft">
+      </label>
+      <div class="library-filters" role="group" aria-label="Muster filtern">
+        <button type="button" class="filter-chip is-active" data-filter="all">Alle</button>
+        <button type="button" class="filter-chip" data-filter="curated">Klassen</button>
+        <button type="button" class="filter-chip" data-filter="custom">Eigene</button>
+      </div>
+      <div id="pattern-list" class="pattern-list" aria-live="polite"></div>
+      <div class="library-footer">
+        <button type="button" id="import-json" class="text-button">JSON laden</button>
+        <button type="button" id="export-workspace" class="text-button">Sicherung</button>
+        <input id="file-input" type="file" accept="application/json,.json" hidden>
+      </div>
+    </aside>
+
+    <main class="workspace-panel">
+      <div class="workspace-toolbar">
+        <div>
+          <p id="pattern-kind" class="eyebrow">Gebundene Sammlung</p>
+          <h2 id="pattern-title">Muster wird geladen</h2>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="edit-toggle" class="secondary-button">Bearbeiten</button>
+          <button type="button" id="duplicate-pattern" class="icon-button" title="Muster duplizieren" aria-label="Muster duplizieren">&#10697;</button>
+          <button type="button" id="delete-pattern" class="icon-button danger" title="Eigenes Muster löschen" aria-label="Eigenes Muster löschen">&#215;</button>
+        </div>
+      </div>
+
+      <section class="pattern-stage" aria-label="Mustervorschau">
+        <div id="pattern-canvas" class="pattern-canvas" tabindex="0"></div>
+        <div class="stage-meta">
+          <span id="pattern-size">0 &times; 0</span>
+          <span id="pattern-repeat">Rapport 1 &times; 1</span>
+          <span id="edit-hint">Klick auf ein Kästchen füllt es mit der gewählten Farbe</span>
+        </div>
+      </section>
+
+      <section class="progress-strip" aria-label="Reihenfortschritt">
+        <div class="progress-readout">
+          <span class="section-number">Aktuelle Reihe</span>
+          <strong id="current-row">1</strong>
+          <span id="progress-total">von 1</span>
+        </div>
+        <div class="row-controls">
+          <button type="button" id="row-back" class="icon-button" title="Eine Reihe zurück" aria-label="Eine Reihe zurück">&#8592;</button>
+          <button type="button" id="row-next" class="primary-button">Reihe fertig &#8594;</button>
+          <button type="button" id="row-reset" class="text-button">Zurücksetzen</button>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
+      </section>
+    </main>
+
+    <aside class="tools-panel" aria-label="Musterwerkzeuge">
+      <div class="tools-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tool-tab="pattern">Muster</button>
+        <button type="button" role="tab" aria-selected="false" data-tool-tab="generator">Zufall</button>
+        <button type="button" role="tab" aria-selected="false" data-tool-tab="print">Druck</button>
+      </div>
+
+      <section class="tool-view is-active" data-tool-view="pattern">
+        <div class="tool-heading"><span class="section-number">02</span><h2>Muster</h2></div>
+        <p id="pattern-description" class="body-copy"></p>
+        <div id="pattern-tags" class="tag-list"></div>
+        <label class="field"><span>Name</span><input id="pattern-name-input" type="text" maxlength="80"></label>
+        <div class="field-grid">
+          <label class="field"><span>Breite</span><input id="base-columns" type="number" min="2" max="40" value="12"></label>
+          <label class="field"><span>Höhe</span><input id="base-rows" type="number" min="2" max="40" value="10"></label>
+          <label class="field"><span>Wdh. X</span><input id="repeat-x" type="number" min="1" max="12" value="2"></label>
+          <label class="field"><span>Wdh. Y</span><input id="repeat-y" type="number" min="1" max="12" value="2"></label>
+        </div>
+        <fieldset class="palette-fieldset">
+          <legend>Farbe für den Editor</legend>
+          <div id="palette-picker" class="palette-picker"></div>
+        </fieldset>
+        <button type="button" id="clear-raster" class="secondary-button full-width">Raster leeren</button>
+        <button type="button" id="save-pattern" class="primary-button full-width">Eigene Fassung speichern</button>
+      </section>
+
+      <section class="tool-view" data-tool-view="generator" hidden>
+        <div class="tool-heading"><span class="section-number">03</span><h2>Zufall</h2></div>
+        <label class="field"><span>Seed</span><input id="generator-seed" type="number" placeholder="Automatisch" value="2407"></label>
+        <div class="field-grid">
+          <label class="field"><span>Breite</span><input id="generator-columns" type="number" min="2" max="40" value="12"></label>
+          <label class="field"><span>Höhe</span><input id="generator-rows" type="number" min="2" max="40" value="10"></label>
+        </div>
+        <label class="field"><span>Symmetrie</span><select id="generator-symmetry"><option value="none">Frei</option><option value="horizontal">Links/rechts</option><option value="vertical">Oben/unten</option><option value="both" selected>Beidseitig</option></select></label>
+        <label class="field"><span>Max. Farben <output id="generator-colors-output">4</output></span><input id="generator-colors" type="range" min="2" max="7" value="4"></label>
+        <label class="field"><span>Max. gleicher Lauf <output id="generator-run-output">4</output></span><input id="generator-run" type="range" min="1" max="12" value="4"></label>
+        <button type="button" id="generate-pattern" class="primary-button full-width">Muster erzeugen</button>
+        <p class="field-note">Gleicher Seed und gleiche Einstellungen ergeben dasselbe Raster.</p>
+      </section>
+
+      <section class="tool-view" data-tool-view="print" hidden>
+        <div class="tool-heading"><span class="section-number">04</span><h2>Druck</h2></div>
+        <fieldset class="segmented-field">
+          <legend>Ausrichtung</legend>
+          <div class="segmented-control"><button type="button" class="is-active" data-orientation="landscape">Quer</button><button type="button" data-orientation="portrait">Hoch</button></div>
+        </fieldset>
+        <label class="field"><span>Darstellung</span><select id="print-mode"><option value="fit">Auf eine A4-Seite einpassen</option><option value="true-size">Zellgröße wählen, auf A4 begrenzen</option></select></label>
+        <div class="field-grid">
+          <label class="field"><span>Zelle mm</span><input id="print-cell-size" type="number" min="3" max="18" step="0.5" value="6"></label>
+          <label class="field"><span>Rand mm</span><input id="print-margin" type="number" min="5" max="20" value="10"></label>
+        </div>
+        <label class="check-field"><input id="print-legend" type="checkbox" checked><span>Farbpalette mitdrucken</span></label>
+        <label class="check-field"><input id="print-current" type="checkbox" checked><span>Aktuelle Reihe markieren</span></label>
+        <div class="print-warning" id="print-warning">Auf A4 gut lesbar.</div>
+        <button type="button" id="print-pattern" class="primary-button full-width">Druckvorschau öffnen</button>
+        <div class="export-actions">
+          <button type="button" id="download-svg" class="secondary-button">SVG</button>
+          <button type="button" id="download-png" class="secondary-button">PNG</button>
+          <button type="button" id="download-json" class="secondary-button">JSON</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="print-sheet" id="print-sheet" aria-hidden="true">
+    <header><div><p>Kammweb Musterstudio</p><h1 id="print-title"></h1></div><p id="print-description"></p></header>
+    <div id="print-pattern-canvas"></div>
+    <footer id="print-footer"></footer>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>Dieses Modul benötigt JavaScript für Generator, Vorschau, Speicherung und Druck.</noscript>
+</body>
+</html>
