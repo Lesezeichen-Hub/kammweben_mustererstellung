@@ -86,6 +86,9 @@ function bindEvents() {
     state.selectedColor = swatch.dataset.colorId;
     renderPalette();
   });
+  elements.customColorPicker.addEventListener("input", () => elements.customColorHex.value = elements.customColorPicker.value.toUpperCase());
+  elements.customColorHex.addEventListener("input", syncCustomColorPicker);
+  elements.addCustomColor.addEventListener("click", addCustomColor);
   elements.downloadSvg.addEventListener("click", () => downloadSvg(state.current));
   elements.downloadPng.addEventListener("click", () => downloadPng(state.current, { scale: 3 }));
   elements.downloadJson.addEventListener("click", downloadCurrentJson);
@@ -175,7 +178,41 @@ function responsiveCellSize(columns) {
 }
 
 function renderPalette() {
-  elements.palettePicker.innerHTML = state.current.palette.map((color) => `<button type="button" class="color-swatch ${state.selectedColor === color.id ? "is-active" : ""}" data-color-id="${escapeHtml(color.id)}" style="--swatch:${color.hex}" title="${escapeHtml(color.name)}" aria-label="${escapeHtml(color.name)}" aria-pressed="${state.selectedColor === color.id}"></button>`).join("");
+  elements.palettePicker.innerHTML = state.current.palette.map((color) => `<button type="button" class="color-swatch ${state.selectedColor === color.id ? "is-active" : ""}" data-color-id="${escapeHtml(color.id)}" style="--swatch:${color.hex}" title="${escapeHtml(color.name)} (${color.hex})" aria-label="${escapeHtml(color.name)}" aria-pressed="${state.selectedColor === color.id}"></button>`).join("");
+}
+
+function syncCustomColorPicker() {
+  const hex = normalizeHexColor(elements.customColorHex.value);
+  elements.customColorHex.setAttribute("aria-invalid", String(!hex));
+  if (hex) elements.customColorPicker.value = hex;
+}
+
+function addCustomColor() {
+  const hex = normalizeHexColor(elements.customColorHex.value);
+  if (!hex) return showToast("Bitte einen gültigen Hexwert wie #8A2BE2 eingeben.", true);
+  const existing = state.current.palette.find((color) => color.hex.toUpperCase() === hex);
+  if (existing) {
+    state.selectedColor = existing.id;
+    renderPalette();
+    return showToast(`${existing.name} ist bereits ausgewählt.`);
+  }
+  if (state.current.palette.length >= 32) return showToast("Ein Muster kann höchstens 32 Farben enthalten.", true);
+  const name = elements.customColorName.value.trim() || hex;
+  const id = `custom-${hex.slice(1).toLowerCase()}-${Date.now()}`;
+  state.current.palette.push({ id, name, hex });
+  state.selectedColor = id;
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
+  renderPalette();
+  markUnsaved();
+  elements.customColorHex.value = hex;
+  elements.customColorPicker.value = hex;
+  showToast(`${name} wurde der Palette hinzugefügt und ausgewählt.`);
+}
+
+function normalizeHexColor(value) {
+  const raw = String(value ?? "").trim();
+  const normalized = raw.startsWith("#") ? raw : `#${raw}`;
+  return /^#[0-9a-f]{6}$/i.test(normalized) ? normalized.toUpperCase() : "";
 }
 
 function openTool(name) {

@@ -99,6 +99,12 @@
         <fieldset class="palette-fieldset">
           <legend>Farbe für den Editor</legend>
           <div id="palette-picker" class="palette-picker"></div>
+          <div class="custom-color-editor">
+            <input id="custom-color-picker" type="color" value="#8A2BE2" aria-label="Eigene Farbe auswählen" title="Eigene Farbe auswählen">
+            <label class="field"><span>Hex</span><input id="custom-color-hex" type="text" value="#8A2BE2" maxlength="7" spellcheck="false"></label>
+            <label class="field color-name-field"><span>Farbname</span><input id="custom-color-name" type="text" value="Eigene Farbe" maxlength="32"></label>
+            <button type="button" id="add-custom-color" class="secondary-button">Zur Palette</button>
+          </div>
         </fieldset>
         <button type="button" id="clear-raster" class="secondary-button full-width">Raster leeren</button>
         <button type="button" id="save-pattern" class="primary-button full-width">Eigene Fassung speichern</button>
