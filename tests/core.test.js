@@ -51,6 +51,15 @@ test("resizing stretches the complete pattern to the target size", () => {
   assert.deepEqual(resizePatternGrid(grid, 4, 2).cells, ["a", "b", "a", "b", "c", "d", "c", "d"]);
 });
 
+test("horizontal extension widens the pattern without changing row count", () => {
+  const grid = { rows: 2, columns: 2, cells: ["a", "b", "c", "d"] };
+  assert.deepEqual(resizePatternGrid(grid, 2, 5), {
+    rows: 2,
+    columns: 5,
+    cells: ["a", "a", "b", "b", "b", "c", "c", "d", "d", "d"]
+  });
+});
+
 test("invalid imports fail validation", () => {
   const pattern = generatePattern({ seed: 2 });
   pattern.grid.cells.pop();
