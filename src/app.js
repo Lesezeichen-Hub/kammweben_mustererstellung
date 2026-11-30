@@ -4,6 +4,7 @@ import { parseImagePattern } from "./image-pattern.js";
 import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, normalizePattern, palette, resizePatternGrid, validatePattern } from "./pattern-model.js";
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
+import { advanceRowProgress } from "./progress.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
 
 const state = {
@@ -559,15 +560,17 @@ function syncGeneratorOutputs() {
 }
 
 async function moveProgress(delta) {
-  await updateProgress(state.progress + delta);
+  const total = getExpandedGrid(state.current).rows;
+  const previous = state.progress;
+  await updateProgress(advanceRowProgress(state.progress, delta, total));
+  if (delta > 0 && previous === total - 1) showToast("Runde abgeschlossen. Weiter mit Reihe 1.");
 }
 
 async function updateProgress(value) {
-  const total = getExpandedGrid(state.current).rows;
-  state.progress = Math.max(0, Math.min(total, Math.trunc(value)));
+  state.progress = Math.max(0, Math.trunc(value));
   await setProgress(state.current.id, state.progress);
   renderCurrentPattern();
-  elements.saveStatus.textContent = state.progress >= total ? "Muster fertig" : `${state.progress} Reihen abgeschlossen`;
+  elements.saveStatus.textContent = `${state.progress} Reihen abgeschlossen`;
 }
 
 function setOrientation(orientation) {
