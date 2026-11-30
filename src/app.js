@@ -645,8 +645,13 @@ function preparePrintSheet() {
 }
 
 function downloadCurrentJson() {
-  const blob = new Blob([JSON.stringify(state.current, null, 2)], { type: "application/json" });
-  downloadBlob(blob, `${safeFilename(state.current.title)}.json`);
+  const singlePattern = {
+    format: "kammweb-pattern",
+    schemaVersion: 1,
+    pattern: normalizePattern(state.current)
+  };
+  const blob = new Blob([JSON.stringify(singlePattern, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `${safeFilename(state.current.title)}.kammweb.json`);
 }
 
 async function downloadWorkspace() {
@@ -659,7 +664,9 @@ async function importJson(event) {
   if (!file) return;
   try {
     const payload = JSON.parse(await file.text());
-    const candidates = Array.isArray(payload.patterns) ? payload.patterns : [payload];
+    const candidates = payload?.format === "kammweb-pattern" && payload.pattern
+      ? [payload.pattern]
+      : Array.isArray(payload.patterns) ? payload.patterns : [payload];
     if (!candidates.length) throw new Error("Die Datei enthält keine Muster.");
     const prepared = candidates.map((candidate) => {
       const result = validatePattern(candidate);
