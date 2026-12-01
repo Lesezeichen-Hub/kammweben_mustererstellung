@@ -7,6 +7,10 @@ import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, 
 import { advanceRowProgress } from "./progress.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
 import { calculatePlan, DEFAULT_PLAN } from "./planning.js";
+import { analyzeWeavability } from "./weavability.js";
+import { colorSegments, workingRow } from "./tapestry.js";
+import { prepareTemplate, renderTemplateTileSvg } from "./template-renderer.js";
+import { calculateImageDetail } from "./image-detail.js";
 
 const state = {
   bundled: [],
@@ -21,6 +25,10 @@ const state = {
   resizeSourceGrid: null,
   imageFile: null,
   imagePreviewUrl: null,
+  imageDetail: null,
+  imageDetailTimer: null,
+  imageDetailRequest: 0,
+  tapestryPage: 0,
   favorites: new Set(),
   paintTool: "paint",
   painting: false,
@@ -88,11 +96,18 @@ function bindEvents() {
   });
   window.addEventListener("paste", onPasteImage);
   elements.imageColors.addEventListener("input", () => elements.imageColorsOutput.textContent = elements.imageColors.value);
+  [elements.imageColumns, elements.imageRows, elements.imageColors, elements.imageOriginalColors, elements.imageGrayscale].forEach((input) => input.addEventListener("input", scheduleImageDetail));
+  elements.imagePreviewFile.addEventListener("load", scheduleImageDetail);
+  elements.imageUsePlan.addEventListener("click", usePlannedImageGrid);
   elements.parseImage.addEventListener("click", convertImage);
+  elements.weaveMode.addEventListener("change", changeWeaveMode);
+  elements.tapestryAllDetails.addEventListener("toggle", () => { if (elements.tapestryAllDetails.open) renderTapestryOverview(); });
+  elements.tapestryPageBack.addEventListener("click", () => { state.tapestryPage -= 1; renderTapestryOverview(); });
+  elements.tapestryPageNext.addEventListener("click", () => { state.tapestryPage += 1; renderTapestryOverview(); });
   elements.totalRows.addEventListener("change", previewFieldDimensions);
   elements.totalColumns.addEventListener("change", previewFieldDimensions);
   [elements.planWidth, elements.planLength, elements.planColumnsDensity, elements.planRowsDensity].forEach((input) => {
-    input.addEventListener("input", renderPlanning);
+    input.addEventListener("input", () => { renderPlanning(); if (state.imageFile) scheduleImageDetail(); });
     input.addEventListener("change", updatePatternPlan);
   });
   elements.applyPlan.addEventListener("click", applyPlanningDimensions);
@@ -136,11 +151,12 @@ function bindEvents() {
     printCurrentPattern();
   });
   elements.printPattern.addEventListener("click", printCurrentPattern);
+  elements.printTemplate.addEventListener("click", printFullSizeTemplate);
   elements.printCellSize.addEventListener("input", updatePrintWarning);
   elements.printMargin.addEventListener("input", updatePrintWarning);
   elements.printMode.addEventListener("change", updatePrintWarning);
-  window.addEventListener("beforeprint", preparePrintSheet);
-  window.addEventListener("afterprint", () => document.body.classList.remove("print-portrait", "print-landscape"));
+  window.addEventListener("beforeprint", () => { if (!document.body.classList.contains("print-template")) { preparePrintSheet(); setPatternPageStyle(); } });
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-portrait", "print-landscape", "print-template"));
 }
 
 function allPatterns() {
@@ -166,7 +182,7 @@ function patternListItem(pattern) {
   const expanded = getExpandedGrid(pattern);
   const cells = Array.from({ length: 16 }, (_, index) => `<span style="background:${colorMap.get(sample[index % sample.length]) ?? "#222"}"></span>`).join("");
   const favorite = state.favorites.has(pattern.id);
-  return `<div class="pattern-item-wrap ${pattern.id === state.currentId ? "is-active" : ""}"><button type="button" class="pattern-item" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${expanded.columns} Spalten × ${expanded.rows} Reihen · ${pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button><button type="button" class="favorite-button ${favorite ? "is-favorite" : ""}" data-favorite-id="${escapeHtml(pattern.id)}" title="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-label="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-pressed="${favorite}">${favorite ? "★" : "☆"}</button></div>`;
+  return `<div class="pattern-item-wrap ${pattern.id === state.currentId ? "is-active" : ""}"><button type="button" class="pattern-item" data-pattern-id="${escapeHtml(pattern.id)}"><span class="pattern-thumb" aria-hidden="true">${cells}</span><span class="pattern-item-copy"><strong>${escapeHtml(pattern.title)}</strong><span>${expanded.columns} Spalten × ${expanded.rows} Reihen · ${pattern.weaveMode === "tapestry" ? "Bildweben" : pattern.type === "curated" ? "Musterklasse" : "Eigene Fassung"}</span></span></button><button type="button" class="favorite-button ${favorite ? "is-favorite" : ""}" data-favorite-id="${escapeHtml(pattern.id)}" title="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-label="${favorite ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-pressed="${favorite}">${favorite ? "★" : "☆"}</button></div>`;
 }
 
 async function toggleFavorite(patternId) {
@@ -184,6 +200,7 @@ async function selectPattern(pattern) {
   state.history.clear();
   updateHistoryButtons();
   state.progress = await getProgress(pattern.id);
+  state.tapestryPage = 0;
   state.editing = false;
   elements.patternCanvas.classList.remove("is-editing");
   elements.editToggle.textContent = "Bearbeiten";
@@ -195,7 +212,7 @@ async function selectPattern(pattern) {
 
 function syncPatternFields() {
   const pattern = state.current;
-  elements.patternKind.textContent = pattern.type === "curated" ? "Gebundene Mustersammlung" : pattern.type === "generated" ? "Generiertes Muster" : "Eigene Fassung";
+  elements.patternKind.textContent = `${pattern.type === "curated" ? "Gebundene Mustersammlung" : pattern.type === "generated" ? "Generiertes Muster" : "Eigene Fassung"}${pattern.weaveMode === "tapestry" ? " · Bildweben" : ""}`;
   elements.patternTitle.textContent = pattern.title;
   elements.patternDescription.textContent = pattern.description || "Eigene Rastervorlage für Kammweben oder Webbrett.";
   const sourceUrl = safeExternalUrl(pattern.source?.url);
@@ -210,6 +227,9 @@ function syncPatternFields() {
   elements.totalColumns.value = expanded.columns;
   elements.patternSize.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
   elements.patternRepeat.textContent = "Gesamtgröße des Musters";
+  elements.weaveMode.value = pattern.weaveMode ?? "plain";
+  elements.weaveCheck.hidden = pattern.weaveMode === "tapestry";
+  elements.tapestryWork.hidden = pattern.weaveMode !== "tapestry";
   syncPlanningFields();
   elements.deletePattern.disabled = pattern.type === "curated";
   renderPalette();
@@ -217,7 +237,7 @@ function syncPatternFields() {
 
 function renderCurrentPattern() {
   const expanded = getExpandedGrid(state.current);
-  const currentRow = expanded.rows ? Math.min(state.progress % expanded.rows, expanded.rows - 1) : 0;
+  const currentRow = workingRow(expanded.rows, state.progress, state.current.weaveMode);
   elements.patternCanvas.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: responsiveCellSize(expanded.columns), markerLabel: false });
   elements.currentRow.textContent = currentRow + 1;
   elements.progressTotal.textContent = `von ${expanded.rows}`;
@@ -229,7 +249,103 @@ function renderCurrentPattern() {
     if (size.valid) elements.patternRepeat.textContent = `ca. ${formatCm(size.currentWidthCm)} × ${formatCm(size.currentLengthCm)} cm`;
   }
   renderPlanning();
+  if (!elements.weavePreview.closest("[data-tool-view]").hidden) renderTechniquePreview();
   updatePrintWarning();
+}
+
+function renderWeavability() {
+  if (!state.current) return;
+  const analysis = analyzeWeavability(state.current);
+  const { grid } = analysis;
+  const row = Math.min(state.progress % grid.rows, grid.rows - 1);
+  const colors = new Map(state.current.palette.map((color) => [color.id, color]));
+  elements.weaveStatus.classList.toggle("is-exact", analysis.exact);
+  elements.weaveStatus.textContent = analysis.exact
+    ? `Im vereinfachten Modell vollständig webbar: ${grid.columns} Kettfäden, ${grid.rows} Schussreihen.`
+    : `${analysis.mismatchCount} von ${grid.cells.length} Kästchen weichen bei einfacher Leinwandbindung ab. Die Vorschau zeigt die nächstliegende Variante.`;
+  elements.weaveWarpSequence.innerHTML = analysis.warpColors.map((id, index) => {
+    const color = colors.get(id);
+    return `<span role="img" aria-label="Kettfaden ${index + 1}: ${escapeHtml(color.name)}" title="Kettfaden ${index + 1}: ${escapeHtml(color.name)}" style="background:${color.hex}"></span>`;
+  }).join("");
+  const weft = colors.get(analysis.weftColors[row]);
+  const oddWarpVisible = (row + analysis.firstWarpParity) % 2 === 0;
+  elements.weaveRowInstruction.innerHTML = `Reihe ${row + 1}: Kettfäden ${oddWarpVisible ? "1, 3, 5 …" : "2, 4, 6 …"} oben · Schuss <i style="background:${weft.hex}"></i><strong>${escapeHtml(weft.name)}</strong>`;
+
+  const firstRow = Math.max(0, Math.min(row - 2, grid.rows - 24));
+  const visibleRows = Math.min(24, grid.rows - firstRow);
+  const start = firstRow * grid.columns;
+  const end = (firstRow + visibleRows) * grid.columns;
+  const mismatches = new Set([...analysis.mismatchIndices].filter((index) => index >= start && index < end).map((index) => index - start));
+  const previewPattern = {
+    ...state.current,
+    grid: { rows: visibleRows, columns: grid.columns, cells: analysis.wovenCells.slice(start, end) },
+    preview: { repeatX: 1, repeatY: 1 }
+  };
+  elements.weavePreviewRange.textContent = `Webansicht, Reihen ${firstRow + 1}–${firstRow + visibleRows} von ${grid.rows}`;
+  elements.weavePreview.innerHTML = renderPatternSvg(previewPattern, {
+    title: `Webansicht: ${state.current.title}`,
+    labels: false,
+    markerLabel: false,
+    currentRow: row - firstRow,
+    cellSize: Math.max(10, Math.min(20, Math.floor((elements.weavePreview.clientWidth || 280) / grid.columns))),
+    highlightCells: mismatches
+  });
+}
+
+function renderTechniquePreview() {
+  if (state.current.weaveMode === "tapestry") renderTapestrySegments();
+  else renderWeavability();
+}
+
+function renderTapestrySegments() {
+  const grid = getExpandedGrid(state.current);
+  const row = workingRow(grid.rows, state.progress, "tapestry");
+  const colors = new Map(state.current.palette.map((color) => [color.id, color]));
+  const segments = colorSegments(grid, row);
+  elements.tapestryCurrentRow.textContent = `Reihe ${row + 1} im Raster · ${segments.length} Farbabschnitte`;
+  elements.tapestrySegments.innerHTML = segments.map((segment) => {
+    const color = colors.get(segment.colorId);
+    return `<li><i style="background:${color.hex}"></i><span>Spalten ${segment.startColumn}${segment.endColumn > segment.startColumn ? `–${segment.endColumn}` : ""}: <strong>${escapeHtml(color.name)}</strong></span></li>`;
+  }).join("");
+  const next = [];
+  for (let nextRow = row - 1; nextRow >= Math.max(0, row - 3); nextRow -= 1) {
+    next.push(`Reihe ${nextRow + 1}: ${colorSegments(grid, nextRow).length} Abschnitte`);
+  }
+  elements.tapestryNextRows.textContent = next.length ? `Danach: ${next.join(" · ")}` : "Letzte Reihe erreicht.";
+  if (elements.tapestryAllDetails.open) renderTapestryOverview(grid, colors);
+}
+
+function renderTapestryOverview(grid = getExpandedGrid(state.current), colors = new Map(state.current.palette.map((color) => [color.id, color]))) {
+  const pageSize = 25;
+  const pageCount = Math.ceil(grid.rows / pageSize);
+  state.tapestryPage = Math.max(0, Math.min(pageCount - 1, state.tapestryPage));
+  const firstStep = state.tapestryPage * pageSize;
+  const lastStep = Math.min(grid.rows, firstStep + pageSize);
+  elements.tapestryPageLabel.textContent = `Arbeitsschritte ${firstStep + 1}–${lastStep} von ${grid.rows}`;
+  elements.tapestryPageBack.disabled = state.tapestryPage === 0;
+  elements.tapestryPageNext.disabled = state.tapestryPage === pageCount - 1;
+  const rows = [];
+  for (let step = firstStep; step < lastStep; step += 1) {
+    const row = workingRow(grid.rows, step, "tapestry");
+    const segments = colorSegments(grid, row).map((segment) => {
+      const color = colors.get(segment.colorId);
+      return `<span><i style="background:${color.hex}"></i>${segment.startColumn}${segment.endColumn > segment.startColumn ? `–${segment.endColumn}` : ""} ${escapeHtml(color.name)}</span>`;
+    }).join("");
+    rows.push(`<div class="tapestry-overview-row"><strong>Reihe ${row + 1}</strong><div>${segments}</div></div>`);
+  }
+  elements.tapestryAllRows.innerHTML = rows.join("");
+}
+
+function changeWeaveMode() {
+  if (state.current.weaveMode === elements.weaveMode.value) return;
+  const draftName = elements.patternNameInput.value;
+  state.history.push(state.current);
+  state.current.weaveMode = elements.weaveMode.value;
+  syncPatternFields();
+  elements.patternNameInput.value = draftName;
+  renderCurrentPattern();
+  updateHistoryButtons();
+  markUnsaved();
 }
 
 function formatCm(value) { return cmFormatter.format(value); }
@@ -356,6 +472,8 @@ function openTool(name) {
     view.hidden = !active;
     view.classList.toggle("is-active", active);
   });
+  if (name === "planning") renderTechniquePreview();
+  if (name === "image" && state.imageFile) scheduleImageDetail();
 }
 
 function toggleEditing() {
@@ -499,6 +617,7 @@ function createNewPattern() {
   state.currentId = state.current.id;
   state.resizeSourceGrid = cloneGrid(state.current.grid);
   state.progress = 0;
+  state.tapestryPage = 0;
   state.editing = true;
   elements.patternCanvas.classList.add("is-editing");
   elements.editToggle.textContent = "Fertig";
@@ -515,7 +634,7 @@ function insertTopRow() {
   state.current.grid = insertRowAtTop(expanded, state.current.palette[0].id);
   state.current.preview = { repeatX: 1, repeatY: 1 };
   state.resizeSourceGrid = cloneGrid(state.current.grid);
-  state.progress = state.progress + 1;
+  if (state.current.weaveMode !== "tapestry") state.progress += 1;
   syncPatternFields();
   renderCurrentPattern();
   updateHistoryButtons();
@@ -549,6 +668,7 @@ async function duplicateCurrentPattern() {
   state.currentId = copy.id;
   state.resizeSourceGrid = cloneGrid(copy.grid);
   state.progress = 0;
+  state.tapestryPage = 0;
   syncPatternFields();
   renderCurrentPattern();
   showToast("Kopie erzeugt. Speichern legt sie lokal ab.");
@@ -569,12 +689,85 @@ function setImageFile(file) {
   if (file.size > 15 * 1024 * 1024) return showToast("Das Bild darf höchstens 15 MB groß sein.", true);
   if (state.imagePreviewUrl) URL.revokeObjectURL(state.imagePreviewUrl);
   state.imageFile = file;
+  state.imageDetail = null;
   state.imagePreviewUrl = URL.createObjectURL(file);
   elements.imagePreviewFile.src = state.imagePreviewUrl;
   elements.imagePreview.hidden = false;
   elements.parseImage.disabled = false;
   elements.parseImage.textContent = `${file.name} umwandeln`;
   openTool("image");
+}
+
+function imageImportOptions() {
+  const maxColors = Math.max(2, Math.min(7, Number(elements.imageColors.value) || 4));
+  let imagePalette = palette.slice(0, maxColors);
+  if (elements.imageOriginalColors.checked) imagePalette = [{ ...palette[0] }];
+  else if (elements.imageGrayscale.checked) imagePalette = grayscalePalette(maxColors);
+  return {
+    columns: elements.imageColumns.value,
+    rows: elements.imageRows.value,
+    palette: imagePalette,
+    originalColors: elements.imageOriginalColors.checked,
+    colorCount: maxColors
+  };
+}
+
+function usePlannedImageGrid() {
+  const result = calculatePlan(readPlanningFields(), expandedDimensions(state.current));
+  if (!result.valid || !result.fitsEditor) return showToast(result.error || "Das Zielmaß überschreitet das Rasterlimit.", true);
+  elements.imageColumns.value = result.columns;
+  elements.imageRows.value = result.rows;
+  scheduleImageDetail();
+  showToast(`Bildraster auf ${result.columns} × ${result.rows} Zellen eingestellt.`);
+}
+
+function scheduleImageDetail() {
+  if (!state.imageFile) return;
+  clearTimeout(state.imageDetailTimer);
+  const request = ++state.imageDetailRequest;
+  state.imageDetail = null;
+  elements.imageDetail.hidden = false;
+  elements.imageDetailStatus.textContent = "Rastervorschau wird berechnet …";
+  state.imageDetailTimer = setTimeout(() => createImageDetail(request), 250);
+}
+
+async function createImageDetail(request) {
+  const file = state.imageFile;
+  const options = imageImportOptions();
+  const optionsKey = JSON.stringify(options);
+  try {
+    const pattern = await parseImagePattern(file, options);
+    if (request !== state.imageDetailRequest || file !== state.imageFile) return;
+    state.imageDetail = { file, optionsKey, pattern };
+    const { rows, columns, cells } = pattern.grid;
+    const canvas = elements.imageDetailCanvas;
+    canvas.width = columns;
+    canvas.height = rows;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Die Detailvorschau wird von diesem Browser nicht unterstützt.");
+    const colors = new Map(pattern.palette.map((color) => [color.id, color.hex]));
+    cells.forEach((id, index) => {
+      context.fillStyle = colors.get(id);
+      context.fillRect(index % columns, Math.floor(index / columns), 1, 1);
+    });
+    const plan = readPlanningFields();
+    const columnsPerCm = plan.columnsPerCm;
+    const rowsPerCm = plan.rowsPerCm;
+    const sourceWidth = elements.imagePreviewFile.naturalWidth;
+    const sourceHeight = elements.imagePreviewFile.naturalHeight;
+    const detail = calculateImageDetail({ sourceWidth, sourceHeight, columns, rows, columnsPerCm, rowsPerCm });
+    const scale = Math.min(Math.max(100, elements.imageDetail.clientWidth - 22) / detail.widthCm, 260 / detail.lengthCm);
+    canvas.style.width = `${detail.widthCm * scale}px`;
+    canvas.style.height = `${detail.lengthCm * scale}px`;
+    elements.imageDetailStatus.textContent = `${columns} × ${rows} Rasterzellen · ${pattern.palette.length} Farben`;
+    const sourceDetail = detail.sourcePixelsPerCellX ? ` · 1 Zelle fasst etwa ${formatCm(detail.sourcePixelsPerCellX)} × ${formatCm(detail.sourcePixelsPerCellY)} Bildpixel zusammen` : "";
+    elements.imageDetailInfo.textContent = `Gewebt etwa ${formatCm(detail.widthCm)} × ${formatCm(detail.lengthCm)} cm · 1 Zelle etwa ${formatCm(detail.cellWidthMm)} × ${formatCm(detail.cellHeightMm)} mm${sourceDetail}${detail.aspectChanged ? " · Achtung: Seitenverhältnis wird verändert." : ""}`;
+  } catch (error) {
+    if (request === state.imageDetailRequest) {
+      elements.imageDetailStatus.textContent = error.message;
+      elements.imageDetailInfo.textContent = "";
+    }
+  }
 }
 
 function onPasteImage(event) {
@@ -590,23 +783,20 @@ function onPasteImage(event) {
 
 async function convertImage() {
   if (!state.imageFile) return;
-  const maxColors = Math.max(2, Math.min(7, Number(elements.imageColors.value) || 4));
-  let imagePalette = palette.slice(0, maxColors);
-  if (elements.imageOriginalColors.checked) imagePalette = [{ ...palette[0] }];
-  else if (elements.imageGrayscale.checked) imagePalette = grayscalePalette(maxColors);
+  const options = imageImportOptions();
   elements.parseImage.disabled = true;
   elements.parseImage.textContent = "Raster wird erzeugt…";
   try {
-    state.current = await parseImagePattern(state.imageFile, {
-      columns: elements.imageColumns.value,
-      rows: elements.imageRows.value,
-      palette: imagePalette,
-      originalColors: elements.imageOriginalColors.checked,
-      colorCount: maxColors
-    });
+    const cached = state.imageDetail?.file === state.imageFile && state.imageDetail.optionsKey === JSON.stringify(options) ? state.imageDetail.pattern : null;
+    state.current = cached ? clonePattern(cached) : await parseImagePattern(state.imageFile, options);
+    state.current.id = newCustomId();
+    state.current.weaveMode = elements.imageAsTapestry.checked ? "tapestry" : "plain";
+    const plan = readPlanningFields();
+    if (calculatePlan(plan, state.current.grid).valid) state.current.plan = plan;
     state.currentId = state.current.id;
     state.resizeSourceGrid = cloneGrid(state.current.grid);
     state.progress = 0;
+    state.tapestryPage = 0;
     state.editing = true;
     syncPatternFields();
     renderCurrentPattern();
@@ -647,6 +837,7 @@ async function generateNewPattern() {
     state.currentId = state.current.id;
     state.resizeSourceGrid = cloneGrid(state.current.grid);
     state.progress = 0;
+    state.tapestryPage = 0;
     state.editing = false;
     syncPatternFields();
     renderCurrentPattern();
@@ -667,7 +858,7 @@ async function moveProgress(delta) {
   const total = getExpandedGrid(state.current).rows;
   const previous = state.progress;
   await updateProgress(advanceRowProgress(state.progress, delta, total));
-  if (delta > 0 && previous === total - 1) showToast("Runde abgeschlossen. Weiter mit Reihe 1.");
+  if (delta > 0 && previous === total - 1) showToast(state.current.weaveMode === "tapestry" ? "Runde abgeschlossen. Weiter mit der untersten Reihe." : "Runde abgeschlossen. Weiter mit Reihe 1.");
 }
 
 async function updateProgress(value) {
@@ -702,9 +893,31 @@ function updatePrintWarning() {
 
 function printCurrentPattern() {
   preparePrintSheet();
+  setPatternPageStyle();
+  window.print();
+}
+
+function setPatternPageStyle() {
   const style = document.getElementById("print-page-style") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "print-page-style" }));
   style.textContent = `@page { size: A4 ${state.orientation}; margin: ${Number(elements.printMargin.value) || 10}mm; }`;
-  window.print();
+}
+
+function printFullSizeTemplate() {
+  try {
+    const template = prepareTemplate(state.current, readPlanningFields());
+    elements.templateSheet.innerHTML = template.pages.map((page, index) => `<div class="template-page">
+      <header><strong>${escapeHtml(state.current.title)}</strong><span>Bildvorlage 1:1 · Blatt ${index + 1}/${template.pages.length}</span></header>
+      <p>Gesamtmaß ca. ${formatCm(template.widthMm / 10)} × ${formatCm(template.heightMm / 10)} cm · Ausschnitt ${formatCm(page.x / 10)}–${formatCm((page.x + page.widthMm) / 10)} cm breit, ${formatCm(page.y / 10)}–${formatCm((page.y + page.heightMm) / 10)} cm lang</p>
+      ${renderTemplateTileSvg(state.current, template, page)}
+      <footer><span class="template-scale-check" aria-hidden="true"></span><span>Kontrollquadrat 1 × 1 cm · im Druckdialog 100 % / tatsächliche Größe wählen</span></footer>
+    </div>`).join("");
+    document.body.classList.add("print-template");
+    const style = document.getElementById("print-page-style") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "print-page-style" }));
+    style.textContent = "@page { size: A4 portrait; margin: 10mm; }";
+    window.print();
+  } catch (error) {
+    showToast(error.message, true);
+  }
 }
 
 function preparePrintSheet() {
@@ -716,7 +929,7 @@ function preparePrintSheet() {
   const fitSize = Math.min((pageWidth - 10) / expanded.columns, (pageHeight - 42) / expanded.rows);
   const cellMm = elements.printMode.value === "true-size" ? Math.min(Number(elements.printCellSize.value) || 6, fitSize) : fitSize;
   const cellPx = Math.max(8, cellMm * 3.7795);
-  const currentRow = elements.printCurrent.checked ? state.progress % expanded.rows : -1;
+  const currentRow = elements.printCurrent.checked ? workingRow(expanded.rows, state.progress, state.current.weaveMode) : -1;
   const sheet = elements.printSheet;
   document.body.classList.toggle("print-portrait", state.orientation === "portrait");
   document.body.classList.toggle("print-landscape", state.orientation === "landscape");

@@ -16,7 +16,8 @@ export function renderPatternSvg(pattern, options = {}) {
     const column = index % expanded.columns;
     const x = gutter + column * cellSize;
     const y = gutter + row * cellSize;
-    cells.push(`<rect class="pattern-cell" x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="${palette.get(cell)}" stroke="${cellStroke(row, currentRow)}" stroke-width="${row === currentRow ? 2.5 : 0.7}" data-row="${row}" data-column="${column}"/>`);
+    const mismatch = options.highlightCells?.has(index) ?? false;
+    cells.push(`<rect class="pattern-cell${mismatch ? " is-mismatch" : ""}" x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="${palette.get(cell)}" stroke="${mismatch ? "#E66D58" : cellStroke(row, currentRow)}" stroke-width="${mismatch ? 2.5 : row === currentRow ? 2.5 : 0.7}" data-row="${row}" data-column="${column}"/>`);
   });
 
   const labels = options.labels === false ? "" : rowAndColumnLabels(expanded, cellSize, gutter, currentRow);

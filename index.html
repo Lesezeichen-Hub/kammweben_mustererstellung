@@ -130,6 +130,7 @@
 
       <section class="tool-view" data-tool-view="planning" hidden>
         <div class="tool-heading"><span class="section-number">03</span><h2>Maße planen</h2></div>
+        <label class="field"><span>Webtechnik</span><select id="weave-mode"><option value="plain">Leinwandbindung</option><option value="tapestry">Bildweben / Tapisserie</option></select></label>
         <p class="body-copy">Zielmaß und Dichte bestimmen, wie viele Spalten und Schussreihen die Vorlage ungefähr braucht.</p>
         <div class="field-grid">
           <label class="field"><span>Breite in cm</span><input id="plan-width" type="number" min="0.1" step="0.1" value="10"></label>
@@ -148,6 +149,27 @@
         </div>
         <button type="button" id="apply-plan" class="primary-button full-width">Raster auf Zielmaß anpassen</button>
         <p class="field-note">Vorhandene Musterzellen werden beim Vergrößern wiederholt. Die Zielmaße und Dichten werden mit der eigenen Vorlage gespeichert.</p>
+        <section class="weave-check" id="weave-check" aria-label="Webbarkeits-Vorschau">
+          <h3>Webbarkeits-Vorschau</h3>
+          <p class="field-note">Leinwandbindung mit zwei Wendekamm-Stellungen und einer Schussfarbe je Reihe. Die Vorschau schätzt passende Kett- und Schussfarben aus deinem Raster.</p>
+          <p id="weave-status" class="weave-status" role="status">Prüfung wird geladen.</p>
+          <div class="weave-warp-guide"><span>Kettfarben von links</span><div id="weave-warp-sequence" class="weave-warp-sequence"></div></div>
+          <p id="weave-row-instruction" class="weave-row-instruction"></p>
+          <p id="weave-preview-range" class="field-note"></p>
+          <div id="weave-preview" class="weave-preview"></div>
+          <p class="field-note"><span class="weave-mismatch-key" aria-hidden="true"></span>Rot umrandete Zellen weichen vom Entwurf ab. Die Prüfung setzt eine Musterspalte je Kettfaden voraus.</p>
+        </section>
+        <section class="tapestry-work weave-check" id="tapestry-work" aria-label="Farbabschnitte je Reihe" hidden>
+          <h3>Farbabschnitte je Reihe</h3>
+          <p class="field-note">Bildweben beginnt unten. Jeder zusammenhängende Farbabschnitt braucht einen eigenen Schussfaden; mehrere Abschnitte einer Farbe können mehrere Spulen benötigen. Die Verbindung an Farbgrenzen planst du beim Weben. Miss die Reihendichte an einer schussdichten Probe, damit die Kette im Bild nicht sichtbar bleibt.</p>
+          <strong id="tapestry-current-row" class="tapestry-current-row"></strong>
+          <ol id="tapestry-segments" class="tapestry-segments"></ol>
+          <p id="tapestry-next-rows" class="field-note"></p>
+          <details id="tapestry-all-details" class="tapestry-all-details"><summary>Alle Reihen und Farbabschnitte</summary>
+            <div class="tapestry-page-controls"><button type="button" id="tapestry-page-back" class="secondary-button" aria-label="Vorherige Reihen">←</button><span id="tapestry-page-label"></span><button type="button" id="tapestry-page-next" class="secondary-button" aria-label="Nächste Reihen">→</button></div>
+            <div id="tapestry-all-rows" class="tapestry-all-rows"></div>
+          </details>
+        </section>
       </section>
 
       <section class="tool-view" data-tool-view="generator" hidden>
@@ -172,13 +194,21 @@
           <span>PNG, JPEG, WebP, GIF oder SVG · max. 15 MB</span>
         </label>
         <div class="image-preview" id="image-preview" hidden><img id="image-preview-file" alt="Gewähltes Quellbild"></div>
+        <label class="check-field"><input id="image-as-tapestry" type="checkbox" checked><span>Als Bildweben-Muster übernehmen</span></label>
         <div class="field-grid">
           <label class="field"><span>Reihen waagerecht</span><input id="image-columns" type="number" min="2" max="160" value="32"></label>
           <label class="field"><span>Reihen senkrecht</span><input id="image-rows" type="number" min="2" max="240" value="32"></label>
         </div>
+        <button type="button" id="image-use-plan" class="secondary-button full-width">Raster aus Zielmaß übernehmen</button>
         <label class="field"><span>Rasterfarben <output id="image-colors-output">4</output></span><input id="image-colors" type="range" min="2" max="7" value="4"></label>
         <label class="check-field"><input id="image-original-colors" type="checkbox"><span>Originalfarben aus dem Bild übernehmen</span></label>
         <label class="check-field"><input id="image-grayscale" type="checkbox"><span>Vorher schwarzweiß filtern</span></label>
+        <div class="image-detail" id="image-detail" hidden>
+          <strong>Detailvorschau vor dem Import</strong>
+          <p id="image-detail-status" class="field-note"></p>
+          <canvas id="image-detail-canvas" aria-label="Vorschau des gerasterten Bildes"></canvas>
+          <p id="image-detail-info" class="field-note"></p>
+        </div>
         <button type="button" id="parse-image" class="primary-button full-width" disabled>Raster erzeugen</button>
         <p class="field-note">Die Umwandlung geschieht vollständig lokal im Browser. Helle Bereiche werden der Naturfarbe zugeordnet.</p>
       </section>
@@ -198,6 +228,8 @@
         <label class="check-field"><input id="print-current" type="checkbox" checked><span>Aktuelle Reihe markieren</span></label>
         <div class="print-warning" id="print-warning">Auf A4 gut lesbar.</div>
         <button type="button" id="print-pattern" class="primary-button full-width">Druckvorschau öffnen</button>
+        <button type="button" id="print-template" class="secondary-button full-width">Bildvorlage 1:1 auf A4 drucken</button>
+        <p class="field-note">Die Bildvorlage verwendet die Spalten- und Reihendichte aus der Planung. Im Druckdialog „Tatsächliche Größe“ bzw. 100 % wählen und das 1-cm-Kontrollquadrat prüfen. Größere Motive werden auf mehrere Blätter verteilt.</p>
         <div class="export-actions">
           <button type="button" id="download-svg" class="secondary-button">SVG</button>
           <button type="button" id="download-png" class="secondary-button">PNG</button>
@@ -212,6 +244,7 @@
     <div id="print-pattern-canvas"></div>
     <footer id="print-footer"></footer>
   </section>
+  <section class="template-sheet" id="template-sheet" aria-hidden="true"></section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript>Dieses Modul benötigt JavaScript für Generator, Vorschau, Speicherung und Druck.</noscript>

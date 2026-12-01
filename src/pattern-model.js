@@ -12,7 +12,7 @@ export const palette = [
   { id: "blue", name: "Blau", hex: "#365A8D" }
 ];
 
-export function createPattern({ id, title, rows, columns, cells, colors = palette, category = "custom", description = "", tags = [], repeatX = 1, repeatY = 1, seed = null, generator = null }) {
+export function createPattern({ id, title, rows, columns, cells, colors = palette, category = "custom", description = "", tags = [], repeatX = 1, repeatY = 1, seed = null, generator = null, weaveMode = "plain" }) {
   return normalizePattern({
     schemaVersion: SCHEMA_VERSION,
     id,
@@ -24,6 +24,7 @@ export function createPattern({ id, title, rows, columns, cells, colors = palett
     palette: colors,
     grid: { rows, columns, cells },
     preview: { repeatX, repeatY },
+    weaveMode,
     seed,
     generator
   });
@@ -35,9 +36,10 @@ export function validatePattern(pattern) {
 
   if (!pattern || typeof pattern !== "object") return { valid: false, errors: ["Muster ist kein Objekt."], warnings };
   if (pattern.schemaVersion !== SCHEMA_VERSION) errors.push(`Unbekannte Schemaposition: ${pattern.schemaVersion}.`);
-  if (pattern.technique !== "comb-weaving") errors.push("Nur die Technik Kammweben/Webbrett wird unterstützt.");
+  if (pattern.technique !== "comb-weaving") errors.push("Unbekanntes Webrahmen-Rasterformat.");
   if (!isText(pattern.id)) errors.push("Eine Muster-ID fehlt.");
   if (!isText(pattern.title)) errors.push("Ein Mustertitel fehlt.");
+  if (pattern.weaveMode !== undefined && !["plain", "tapestry"].includes(pattern.weaveMode)) errors.push("Unbekannter Webmodus.");
 
   const colors = pattern.palette;
   if (!Array.isArray(colors) || colors.length < 1 || colors.length > 32) {
@@ -99,6 +101,7 @@ export function normalizePattern(pattern) {
     palette: pattern.palette.map((color) => ({ id: color.id, name: color.name, hex: color.hex.toUpperCase() })),
     grid: { rows: pattern.grid.rows, columns: pattern.grid.columns, cells: [...pattern.grid.cells] },
     preview: { repeatX: pattern.preview.repeatX, repeatY: pattern.preview.repeatY },
+    weaveMode: pattern.weaveMode ?? "plain",
     ...(pattern.plan ? { plan: { ...pattern.plan } } : {})
   };
 }

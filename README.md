@@ -1,10 +1,10 @@
 # Kammweb Musterstudio
 
-Offlinefähiges Lesezeichen-Hub-Modul für visuelle Kammweb-/Webbrett-Muster. Die App enthält eine gebündelte Sammlung gängiger, selbst erstellter Rasterklassen, einen reproduzierbaren Zufallsgenerator, Reihenfortschritt, lokale eigene Muster sowie A4-, SVG-, PNG- und JSON-Export.
+Offlinefähiges Lesezeichen-Hub-Modul für visuelle Kammweb-/Webbrett- und Bildweb-Muster. Die App enthält eine gebündelte Sammlung gängiger, selbst erstellter Rasterklassen, einen reproduzierbaren Zufallsgenerator, Reihenfortschritt, lokale eigene Muster sowie A4-, SVG-, PNG- und JSON-Export.
 
 ## Rasterbedeutung
 
-Eine Zelle steht für eine sichtbare Farbposition in einer Schussreihe. Das Raster ist eine Arbeits- und Sichtvorlage, keine automatisch nachweisbare Faden-, Kamm- oder Schubmechanik-Anweisung. Historische oder regionale Zuschreibungen werden bewusst nicht behauptet.
+Eine Zelle steht für eine sichtbare Farbposition in einer Schussreihe. Das Raster ist zunächst eine Arbeits- und Sichtvorlage. Die Webbarkeits-Vorschau prüft nur das vereinfachte Modell mit zwei Wendekamm-Stellungen, einem Kettfaden je Musterspalte und einer Schussfarbe je Reihe. Sie ersetzt keine vollständige Fadenführungs- oder Kamm-Anweisung. Historische oder regionale Zuschreibungen werden bewusst nicht behauptet.
 
 ## Lokal im Lesezeichen-Hub
 
@@ -25,6 +25,14 @@ npm run serve
 Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
 
 ## Planung nach Maß
+
+Im Tab **Planung** zeigt die **Webbarkeits-Vorschau**, welche Farben bei einfacher Leinwandbindung mit wechselnden Kettfäden und einer Schussfarbe je Reihe sichtbar würden. Sie schlägt eine Kettfarbenfolge und Schussfarben vor, prüft beide möglichen Startstellungen und markiert Abweichungen zum Entwurf rot. Eine exakt passende Vorschau ist nur innerhalb dieses vereinfachten Modells eine Aussage zur Webbarkeit. Die tatsächliche Bespannung, insbesondere gekoppelte Fadenpaare, wird nicht geprüft.
+
+Für **Bildweben/Tapisserie** lässt sich im selben Tab ein eigener Webmodus wählen und mit der eigenen Vorlage speichern. Die Ein-Schussfarbe-Prüfung entfällt dann. Stattdessen werden die zusammenhängenden Farbabschnitte der aktuellen Reihe mit Spaltenangaben angezeigt. Eine blätterbare Übersicht zeigt die Abschnitte aller Reihen; der Reihenfortschritt läuft von unten nach oben. Die Abschnitte sind eine Arbeitshilfe, keine automatische Anleitung für die Verbindung benachbarter Farbflächen.
+
+Vor dem **Bildimport** zeigt die App das tatsächlich reduzierte Farbraster mit Anzahl der Rasterzellen und Farben, geschätzter Zellgröße, Quellpixeln pro Zelle und Hinweis bei verändertem Seitenverhältnis. Über **Raster aus Zielmaß übernehmen** werden die geplanten Spalten und Reihen in den Bildimport übertragen. Importierte Bilder können direkt als Bildweben-Muster übernommen werden.
+
+Unter **Druck → Bildvorlage 1:1** lässt sich das aktuelle Raster mit Kettfadenlinien in der aus der Webdichte berechneten physischen Größe ausgeben. Größere Motive werden auf mehrere A4-Seiten verteilt. Im Druckdialog muss 100 % bzw. „Tatsächliche Größe“ gewählt werden; ein 1-cm-Kontrollquadrat auf jeder Seite dient zum Nachmessen.
 
 Im Tab **Planung** lassen sich Zielbreite und Ziellänge in Zentimetern sowie Musterspalten und Schussreihen pro Zentimeter eingeben. Die Vorschau zeigt die benötigte Rastergröße und die geschätzte Größe des aktuellen Musters. **Raster auf Zielmaß anpassen** übernimmt die berechneten Spalten und Reihen in die Vorlage; vorhandene Zellen werden beim Vergrößern wiederholt. Die Planung wird mit einer eigenen Vorlage gespeichert und im JSON-Export mitgeführt.
 

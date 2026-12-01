@@ -17,3 +17,10 @@ test("renderer escapes text in accessible SVG metadata", () => {
   assert.doesNotMatch(renderPatternSvg(pattern), /<Test>/);
   assert.match(renderPatternSvg(pattern), /A &amp; B &lt;Test&gt;/);
 });
+
+test("renderer marks cells that differ from the feasible weave preview", () => {
+  const pattern = generatePattern({ seed: 1, rows: 2, columns: 2 });
+  const svg = renderPatternSvg(pattern, { highlightCells: new Set([1]) });
+  assert.equal((svg.match(/class="pattern-cell is-mismatch"/g) ?? []).length, 1);
+  assert.match(svg, /stroke="#E66D58"/);
+});
