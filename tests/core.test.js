@@ -4,6 +4,7 @@ import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
 import { extractDominantColors, hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
 import { expandPatternVariants, getExpandedGrid, insertRowAtTop, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
+import { calculatePlan } from "../src/planning.js";
 
 test("all bundled patterns are valid", async () => {
   const files = ["patterns.json", "patterns-extra-a.json", "patterns-extra-b.json", "patterns-classic-weaves.json", "patterns-classic-weaves-extra.json", "patterns-mining.json"];
@@ -113,5 +114,29 @@ test("horizontal extension repeats the pattern without changing row count", () =
 test("invalid imports fail validation", () => {
   const pattern = generatePattern({ seed: 2 });
   pattern.grid.cells.pop();
+  assert.equal(validatePattern(pattern).valid, false);
+});
+
+test("physical planning estimates rows and columns for target sizes", () => {
+  const density = { columnsPerCm: 4, rowsPerCm: 8 };
+  const grid = { columns: 12, rows: 10 };
+  assert.deepEqual(calculatePlan({ widthCm: 10, lengthCm: 10, ...density }, grid), {
+    valid: true, columns: 40, rows: 80, currentWidthCm: 3, currentLengthCm: 1.25, fitsEditor: true
+  });
+  const larger = calculatePlan({ widthCm: 15, lengthCm: 25, ...density }, grid);
+  assert.equal(larger.columns, 60);
+  assert.equal(larger.rows, 200);
+  assert.equal(larger.fitsEditor, true);
+  assert.equal(calculatePlan({ widthCm: 10.1, lengthCm: 10.1, ...density }, grid).rows, 81);
+  assert.equal(calculatePlan({ widthCm: 15, lengthCm: 31, ...density }, grid).fitsEditor, false);
+});
+
+test("planning data is validated and survives pattern normalization", () => {
+  const pattern = generatePattern({ seed: 12 });
+  pattern.plan = { widthCm: 15, lengthCm: 25, columnsPerCm: 4, rowsPerCm: 8 };
+  const normalized = normalizePattern(pattern);
+  assert.deepEqual(normalized.plan, pattern.plan);
+  assert.notEqual(normalized.plan, pattern.plan);
+  pattern.plan.rowsPerCm = 0;
   assert.equal(validatePattern(pattern).valid, false);
 });

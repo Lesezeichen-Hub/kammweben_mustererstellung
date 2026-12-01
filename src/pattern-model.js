@@ -1,3 +1,5 @@
+import { calculatePlan } from "./planning.js";
+
 export const SCHEMA_VERSION = 1;
 
 export const palette = [
@@ -77,6 +79,13 @@ export function validatePattern(pattern) {
   if (!Number.isInteger(repeatY) || repeatY < 1 || repeatY > 80) errors.push("Vertikale Wiederholung muss zwischen 1 und 80 liegen.");
   if (errors.length === 0 && rows * repeatY > 500) warnings.push("Die gewählte Reihenanzahl wird beim Ausdruck mehrseitig.");
 
+  if (pattern.plan !== undefined) {
+    const plan = pattern.plan;
+    const values = [plan?.widthCm, plan?.lengthCm, plan?.columnsPerCm, plan?.rowsPerCm];
+    if (values.some((value) => !Number.isFinite(value) || value <= 0)) errors.push("Die Planung benötigt positive Maße und Webdichten.");
+    else if (!calculatePlan(plan, { columns, rows }).valid) errors.push("Ungültige Planung.");
+  }
+
   return { valid: errors.length === 0, errors, warnings };
 }
 
@@ -89,7 +98,8 @@ export function normalizePattern(pattern) {
     tags: Array.isArray(pattern.tags) ? pattern.tags.filter(isText).map((tag) => tag.trim()) : [],
     palette: pattern.palette.map((color) => ({ id: color.id, name: color.name, hex: color.hex.toUpperCase() })),
     grid: { rows: pattern.grid.rows, columns: pattern.grid.columns, cells: [...pattern.grid.cells] },
-    preview: { repeatX: pattern.preview.repeatX, repeatY: pattern.preview.repeatY }
+    preview: { repeatX: pattern.preview.repeatX, repeatY: pattern.preview.repeatY },
+    ...(pattern.plan ? { plan: { ...pattern.plan } } : {})
   };
 }
 

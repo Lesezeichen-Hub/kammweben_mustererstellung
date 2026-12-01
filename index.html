@@ -88,6 +88,7 @@
     <aside class="tools-panel" aria-label="Musterwerkzeuge">
       <div class="tools-tabs" role="tablist">
         <button type="button" role="tab" aria-selected="true" data-tool-tab="pattern">Muster</button>
+        <button type="button" role="tab" aria-selected="false" data-tool-tab="planning">Planung</button>
         <button type="button" role="tab" aria-selected="false" data-tool-tab="generator">Zufall</button>
         <button type="button" role="tab" aria-selected="false" data-tool-tab="image">Bild</button>
         <button type="button" role="tab" aria-selected="false" data-tool-tab="print">Druck</button>
@@ -127,8 +128,30 @@
         </div>
       </section>
 
+      <section class="tool-view" data-tool-view="planning" hidden>
+        <div class="tool-heading"><span class="section-number">03</span><h2>Maße planen</h2></div>
+        <p class="body-copy">Zielmaß und Dichte bestimmen, wie viele Spalten und Schussreihen die Vorlage ungefähr braucht.</p>
+        <div class="field-grid">
+          <label class="field"><span>Breite in cm</span><input id="plan-width" type="number" min="0.1" step="0.1" value="10"></label>
+          <label class="field"><span>Länge in cm</span><input id="plan-length" type="number" min="0.1" step="0.1" value="10"></label>
+        </div>
+        <div class="field-grid">
+          <label class="field"><span>Musterspalten / cm</span><input id="plan-columns-density" type="number" min="0.1" step="0.1" value="4"></label>
+          <label class="field"><span>Schussreihen / cm</span><input id="plan-rows-density" type="number" min="0.1" step="0.1" value="8"></label>
+        </div>
+        <p class="field-note">Die Dichten 4 und 8 sind Beispielwerte. Für ein verlässliches Maß eine Probe weben, Spalten und Reihen auf 1 cm zählen und hier eintragen. Anzug und Material können das Ergebnis ändern.</p>
+        <div class="planning-result" aria-live="polite">
+          <span>Benötigtes Raster</span>
+          <strong id="plan-needed">–</strong>
+          <span id="plan-current">Aktuelles Raster: –</span>
+          <span id="plan-message"></span>
+        </div>
+        <button type="button" id="apply-plan" class="primary-button full-width">Raster auf Zielmaß anpassen</button>
+        <p class="field-note">Vorhandene Musterzellen werden beim Vergrößern wiederholt. Die Zielmaße und Dichten werden mit der eigenen Vorlage gespeichert.</p>
+      </section>
+
       <section class="tool-view" data-tool-view="generator" hidden>
-        <div class="tool-heading"><span class="section-number">03</span><h2>Zufall</h2></div>
+        <div class="tool-heading"><span class="section-number">04</span><h2>Zufall</h2></div>
         <label class="field"><span>Seed</span><input id="generator-seed" type="number" placeholder="Automatisch" value="2407"></label>
         <div class="field-grid">
           <label class="field"><span>Breite</span><input id="generator-columns" type="number" min="2" max="40" value="12"></label>
@@ -142,7 +165,7 @@
       </section>
 
       <section class="tool-view" data-tool-view="image" hidden>
-        <div class="tool-heading"><span class="section-number">04</span><h2>Bild zu Muster</h2></div>
+        <div class="tool-heading"><span class="section-number">05</span><h2>Bild zu Muster</h2></div>
         <label class="image-drop" id="image-drop">
           <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
           <strong>Bild auswählen</strong>
@@ -161,7 +184,7 @@
       </section>
 
       <section class="tool-view" data-tool-view="print" hidden>
-        <div class="tool-heading"><span class="section-number">05</span><h2>Druck</h2></div>
+        <div class="tool-heading"><span class="section-number">06</span><h2>Druck</h2></div>
         <fieldset class="segmented-field">
           <legend>Ausrichtung</legend>
           <div class="segmented-control"><button type="button" class="is-active" data-orientation="landscape">Quer</button><button type="button" data-orientation="portrait">Hoch</button></div>

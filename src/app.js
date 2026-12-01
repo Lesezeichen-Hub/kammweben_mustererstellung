@@ -6,6 +6,7 @@ import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
 import { advanceRowProgress } from "./progress.js";
 import { renderPatternSvg } from "./pattern-renderer.js";
+import { calculatePlan, DEFAULT_PLAN } from "./planning.js";
 
 const state = {
   bundled: [],
@@ -28,6 +29,7 @@ const state = {
 };
 
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
+const cmFormatter = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
 
 await initialize();
 
@@ -89,6 +91,11 @@ function bindEvents() {
   elements.parseImage.addEventListener("click", convertImage);
   elements.totalRows.addEventListener("change", previewFieldDimensions);
   elements.totalColumns.addEventListener("change", previewFieldDimensions);
+  [elements.planWidth, elements.planLength, elements.planColumnsDensity, elements.planRowsDensity].forEach((input) => {
+    input.addEventListener("input", renderPlanning);
+    input.addEventListener("change", updatePatternPlan);
+  });
+  elements.applyPlan.addEventListener("click", applyPlanningDimensions);
   elements.rowNext.addEventListener("click", () => moveProgress(1));
   elements.rowBack.addEventListener("click", () => moveProgress(-1));
   elements.rowReset.addEventListener("click", () => updateProgress(0));
@@ -203,6 +210,7 @@ function syncPatternFields() {
   elements.totalColumns.value = expanded.columns;
   elements.patternSize.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
   elements.patternRepeat.textContent = "Gesamtgröße des Musters";
+  syncPlanningFields();
   elements.deletePattern.disabled = pattern.type === "curated";
   renderPalette();
 }
@@ -215,7 +223,85 @@ function renderCurrentPattern() {
   elements.progressTotal.textContent = `von ${expanded.rows}`;
   elements.progressFill.style.width = `${Math.min(100, (state.progress / Math.max(1, expanded.rows)) * 100)}%`;
   elements.progressFill.parentElement.setAttribute("title", `${state.progress} abgeschlossene Reihen`);
+  const plan = state.current.plan;
+  if (plan) {
+    const size = calculatePlan(plan, expanded);
+    if (size.valid) elements.patternRepeat.textContent = `ca. ${formatCm(size.currentWidthCm)} × ${formatCm(size.currentLengthCm)} cm`;
+  }
+  renderPlanning();
   updatePrintWarning();
+}
+
+function formatCm(value) { return cmFormatter.format(value); }
+
+function expandedDimensions(pattern) {
+  return { columns: pattern.grid.columns * pattern.preview.repeatX, rows: pattern.grid.rows * pattern.preview.repeatY };
+}
+
+function readPlanningFields() {
+  return {
+    widthCm: Number(elements.planWidth.value),
+    lengthCm: Number(elements.planLength.value),
+    columnsPerCm: Number(elements.planColumnsDensity.value),
+    rowsPerCm: Number(elements.planRowsDensity.value)
+  };
+}
+
+function syncPlanningFields() {
+  const plan = state.current.plan ?? DEFAULT_PLAN;
+  elements.planWidth.value = plan.widthCm;
+  elements.planLength.value = plan.lengthCm;
+  elements.planColumnsDensity.value = plan.columnsPerCm;
+  elements.planRowsDensity.value = plan.rowsPerCm;
+  renderPlanning();
+}
+
+function renderPlanning() {
+  if (!state.current) return;
+  const plan = readPlanningFields();
+  const grid = expandedDimensions(state.current);
+  const result = calculatePlan(plan, grid);
+  elements.applyPlan.disabled = !result.valid || !result.fitsEditor;
+  if (!result.valid) {
+    elements.planNeeded.textContent = "–";
+    elements.planCurrent.textContent = "Aktuelles Raster: –";
+    elements.planMessage.textContent = result.error;
+    return;
+  }
+  elements.planNeeded.textContent = `${result.columns} Spalten × ${result.rows} Reihen`;
+  elements.planCurrent.textContent = `Aktuelles Raster: ${grid.columns} × ${grid.rows} → ca. ${formatCm(result.currentWidthCm)} × ${formatCm(result.currentLengthCm)} cm`;
+  elements.planMessage.textContent = result.fitsEditor
+    ? "Die Rechnung rundet auf ganze Rasterzellen auf."
+    : "Das Ziel überschreitet das Editorlimit von 160 Spalten oder 240 Reihen (mindestens 2 je Richtung).";
+}
+
+function updatePatternPlan() {
+  const plan = readPlanningFields();
+  if (!calculatePlan(plan, expandedDimensions(state.current)).valid) return;
+  if (JSON.stringify(plan) === JSON.stringify(state.current.plan)) return;
+  state.history.push(state.current);
+  state.current.plan = plan;
+  updateHistoryButtons();
+  renderCurrentPattern();
+  markUnsaved();
+}
+
+function applyPlanningDimensions() {
+  const plan = readPlanningFields();
+  const expanded = getExpandedGrid(state.current);
+  const result = calculatePlan(plan, expanded);
+  if (!result.valid || !result.fitsEditor) return;
+  state.history.push(state.current);
+  state.current.plan = plan;
+  state.current.grid = resizePatternGrid(expanded, result.rows, result.columns);
+  state.current.preview = { repeatX: 1, repeatY: 1 };
+  state.resizeSourceGrid = cloneGrid(state.current.grid);
+  state.progress = Math.min(state.progress, result.rows);
+  syncPatternFields();
+  renderCurrentPattern();
+  updateHistoryButtons();
+  markUnsaved();
+  showToast(`Raster auf ${result.columns} Spalten und ${result.rows} Reihen angepasst.`);
 }
 
 function responsiveCellSize(columns) {
@@ -637,7 +723,8 @@ function preparePrintSheet() {
   sheet.classList.toggle("true-size", elements.printMode.value === "true-size");
   sheet.classList.toggle("no-legend", !elements.printLegend.checked);
   elements.printTitle.textContent = state.current.title;
-  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
+  const plan = state.current.plan && calculatePlan(state.current.plan, expanded);
+  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen${plan?.valid ? ` · ca. ${formatCm(plan.currentWidthCm)} × ${formatCm(plan.currentLengthCm)} cm` : ""}`;
   const printTarget = elements.printPatternCanvas;
   printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF", markerColor: "#D58A00", markerLabel: true });
   printTarget.querySelector("svg").style.width = `${expanded.columns * cellMm + 12}mm`;
