@@ -28,9 +28,11 @@ Der lokale Testserver läuft danach unter `http://127.0.0.1:18770`.
 
 Im Tab **Planung** lassen sich Zielbreite und Ziellänge in Zentimetern sowie Musterspalten und Schussreihen pro Zentimeter eingeben. Die Vorschau zeigt die benötigte Rastergröße und die geschätzte Größe des aktuellen Musters. **Raster auf Zielmaß anpassen** übernimmt die berechneten Spalten und Reihen in die Vorlage; vorhandene Zellen werden beim Vergrößern wiederholt. Die Planung wird mit einer eigenen Vorlage gespeichert und im JSON-Export mitgeführt.
 
-Die Startwerte von 4 Musterspalten und 8 Schussreihen pro Zentimeter sind nur Rechenbeispiele. Für eine belastbare Schätzung eine Probe im gewünschten Material weben und die tatsächliche Dichte eintragen. Das Raster beschreibt sichtbare Farbpositionen und ersetzt keine technische Fadenplanung.
+Die Startwerte von 2 Musterspalten und 3 Schussreihen pro Zentimeter sind eine grobe Annahme für einen Schulwebrahmen mit Wendekamm, glattes Baumwoll-Häkelgarn als Kette und mittlere Strickwolle als Schuss. Für die Spaltendichte die **tatsächlich gespannten Kettfäden** auf 10 cm Webbreite zählen und durch 10 teilen; eine Kerbe kann je nach Bespannung zu einem Fadenpaar gehören. Für die Schussdichte eine Probe im gewünschten Material weben, nach dem Waschen messen und den tatsächlichen Wert eintragen. Eine Musterspalte entspricht nur dann einem Kettfaden, wenn die Vorlage so angelegt ist; das Raster ersetzt keine technische Fadenplanung.
 
-Bei diesen Beispielwerten braucht eine Fläche von 10 × 10 cm etwa 40 Spalten × 80 Reihen; bei 15 × 25 cm etwa 60 Spalten × 200 Reihen. Der Editor unterstützt höchstens 160 Spalten und 240 Reihen.
+Bei diesen vorläufigen Startwerten braucht eine Fläche von 10 × 10 cm etwa 20 Spalten × 30 Reihen; bei 15 × 25 cm etwa 30 Spalten × 75 Reihen. Der Editor unterstützt höchstens 160 Spalten und 240 Reihen.
+
+Die vorläufige Spaltendichte berücksichtigt die [Bespannung eines Schulwebrahmens mit Fadenpaaren über dem Wendekamm](https://www.aduis.com/Pics/Arbeitsblaetter/102756_AS_B_D.pdf); die Schussdichte orientiert sich an [Webbeispielen mit mittlerer Strickwolle](https://schachtspindle.com/blogs/news/simple-math-for-weavers). Die genaue Dichte des gezeigten Rahmens lässt sich ohne Maßstab nicht aus dem Foto bestimmen.
 
 ## Daten
 

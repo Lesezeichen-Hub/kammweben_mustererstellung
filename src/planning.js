@@ -1,4 +1,5 @@
-export const DEFAULT_PLAN = Object.freeze({ widthCm: 10, lengthCm: 10, columnsPerCm: 4, rowsPerCm: 8 });
+// Provisional density for a Wendekamm school loom. Measure actual warp threads per cm to calibrate.
+export const DEFAULT_PLAN = Object.freeze({ widthCm: 10, lengthCm: 10, columnsPerCm: 2, rowsPerCm: 3 });
 
 export function calculatePlan(plan, grid, limits = { columns: 160, rows: 240 }) {
   const values = [plan.widthCm, plan.lengthCm, plan.columnsPerCm, plan.rowsPerCm];
