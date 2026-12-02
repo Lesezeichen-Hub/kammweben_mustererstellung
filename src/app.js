@@ -5,7 +5,7 @@ import { clonePattern, createPattern, expandPatternVariants, getExpandedGrid, in
 import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
 import { advanceRowProgress } from "./progress.js";
-import { renderPatternSvg } from "./pattern-renderer.js";
+import { calculatePrintLayout, renderPatternSvg } from "./pattern-renderer.js";
 import { calculatePlan, DEFAULT_PLAN } from "./planning.js";
 import { analyzeWeavability } from "./weavability.js";
 import { colorSegments, workingRow } from "./tapestry.js";
@@ -877,11 +877,9 @@ function setOrientation(orientation) {
 function updatePrintWarning() {
   if (!state.current) return;
   const expanded = getExpandedGrid(state.current);
-  const pageWidth = state.orientation === "landscape" ? 277 : 190;
-  const pageHeight = state.orientation === "landscape" ? 190 : 277;
   const margin = Number(elements.printMargin.value) || 10;
   const requested = Number(elements.printCellSize.value) || 6;
-  const fitLimit = Math.floor(Math.min((pageWidth - margin * 2) / expanded.columns, (pageHeight - margin * 2 - 38) / expanded.rows) * 10) / 10;
+  const fitLimit = calculatePrintLayout(expanded.columns, expanded.rows, state.orientation, margin).cellSize;
   const tooSmall = fitLimit < 3;
   elements.printWarning.classList.toggle("is-warning", tooSmall);
   elements.printWarning.textContent = tooSmall
@@ -924,24 +922,14 @@ function preparePrintSheet() {
   if (!state.current) return;
   const expanded = getExpandedGrid(state.current);
   const margin = Number(elements.printMargin.value) || 10;
-  const pageWidth = (state.orientation === "landscape" ? 297 : 210) - margin * 2;
-  const pageHeight = (state.orientation === "landscape" ? 210 : 297) - margin * 2;
-  const fitSize = Math.min((pageWidth - 10) / expanded.columns, (pageHeight - 42) / expanded.rows);
-  const cellMm = elements.printMode.value === "true-size" ? Math.min(Number(elements.printCellSize.value) || 6, fitSize) : fitSize;
-  const cellPx = Math.max(8, cellMm * 3.7795);
+  const requested = elements.printMode.value === "true-size" ? Number(elements.printCellSize.value) || 6 : Infinity;
+  const layout = calculatePrintLayout(expanded.columns, expanded.rows, state.orientation, margin, requested);
   const currentRow = elements.printCurrent.checked ? workingRow(expanded.rows, state.progress, state.current.weaveMode) : -1;
-  const sheet = elements.printSheet;
-  document.body.classList.toggle("print-portrait", state.orientation === "portrait");
-  document.body.classList.toggle("print-landscape", state.orientation === "landscape");
-  sheet.classList.toggle("true-size", elements.printMode.value === "true-size");
-  sheet.classList.toggle("no-legend", !elements.printLegend.checked);
-  elements.printTitle.textContent = state.current.title;
-  const plan = state.current.plan && calculatePlan(state.current.plan, expanded);
-  elements.printDescription.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen${plan?.valid ? ` · ca. ${formatCm(plan.currentWidthCm)} × ${formatCm(plan.currentLengthCm)} cm` : ""}`;
   const printTarget = elements.printPatternCanvas;
-  printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: cellPx, background: "#FFFFFF", markerColor: "#D58A00", markerLabel: true });
-  printTarget.querySelector("svg").style.width = `${expanded.columns * cellMm + 12}mm`;
-  elements.printFooter.innerHTML = elements.printLegend.checked ? `<span>Farbpalette</span><span class="legend">${state.current.palette.map((color) => `<span class="legend-item"><i class="legend-swatch" style="background:${color.hex}"></i>${escapeHtml(color.name)}</span>`).join("")}</span>` : "";
+  printTarget.innerHTML = renderPatternSvg(state.current, { currentRow, cellSize: 24, background: "#FFFFFF", markerColor: "#D58A00", markerLabel: true });
+  const svg = printTarget.querySelector("svg");
+  svg.style.width = `${layout.width}mm`;
+  svg.style.height = `${layout.height}mm`;
 }
 
 function downloadCurrentJson() {

@@ -1,5 +1,15 @@
 import { getExpandedGrid } from "./pattern-model.js";
 
+export function calculatePrintLayout(columns, rows, orientation, margin, requestedCellSize = Infinity) {
+  const cellSize = 24;
+  const svgWidth = columns * cellSize + 50;
+  const svgHeight = rows * cellSize + 50;
+  const pageWidth = (orientation === "landscape" ? 297 : 210) - margin * 2;
+  const pageHeight = (orientation === "landscape" ? 210 : 297) - margin * 2;
+  const scale = Math.min(pageWidth / svgWidth, pageHeight / svgHeight, requestedCellSize / cellSize);
+  return { width: svgWidth * scale, height: svgHeight * scale, cellSize: cellSize * scale };
+}
+
 export function renderPatternSvg(pattern, options = {}) {
   const expanded = getExpandedGrid(pattern);
   const palette = new Map(pattern.palette.map((color) => [color.id, color.hex]));

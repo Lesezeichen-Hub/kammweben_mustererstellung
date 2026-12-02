@@ -55,4 +55,4 @@ Browserdaten sind originspezifisch. Eine Lesezeichen-Hub-URL und die Direktöffn
 
 ## Druck
 
-A4-Hoch- oder Querformat wird im Werkzeugbereich gewählt. Die Druckansicht nutzt bewusst weißen Hintergrund und schwarze Beschriftungen, während die App selbst ein dunkles Arbeitsdesign verwendet. Farben und Raster werden mit `print-color-adjust: exact` ausgegeben. Die Option „Auf eine A4-Seite einpassen“ skaliert immer so, dass das vollständige gewählte Raster auf einem Blatt bleibt.
+A4-Hoch- oder Querformat wird im Werkzeugbereich gewählt. Der normale Musterdruck enthält ausschließlich das Raster und nutzt die verfügbare Seite möglichst vollständig. Farben und Raster werden mit `print-color-adjust: exact` ausgegeben. Auch eine gewählte Zellgröße wird bei Bedarf begrenzt, damit das vollständige Raster auf einem Blatt bleibt.

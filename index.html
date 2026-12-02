@@ -224,7 +224,6 @@
           <label class="field"><span>Zelle mm</span><input id="print-cell-size" type="number" min="3" max="18" step="0.5" value="6"></label>
           <label class="field"><span>Rand mm</span><input id="print-margin" type="number" min="5" max="20" value="10"></label>
         </div>
-        <label class="check-field"><input id="print-legend" type="checkbox" checked><span>Farbpalette mitdrucken</span></label>
         <label class="check-field"><input id="print-current" type="checkbox" checked><span>Aktuelle Reihe markieren</span></label>
         <div class="print-warning" id="print-warning">Auf A4 gut lesbar.</div>
         <button type="button" id="print-pattern" class="primary-button full-width">Druckvorschau öffnen</button>
@@ -240,9 +239,7 @@
   </div>
 
   <section class="print-sheet" id="print-sheet" aria-hidden="true">
-    <header><div><p>Kammweb Musterstudio</p><h1 id="print-title"></h1></div><p id="print-description"></p></header>
     <div id="print-pattern-canvas"></div>
-    <footer id="print-footer"></footer>
   </section>
   <section class="template-sheet" id="template-sheet" aria-hidden="true"></section>
 
