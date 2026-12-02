@@ -21,7 +21,7 @@ const state = {
   selectedColor: "ivory",
   editing: false,
   filter: "all",
-  orientation: "landscape",
+  orientation: "portrait",
   resizeSourceGrid: null,
   imageFile: null,
   imagePreviewUrl: null,
