@@ -4,7 +4,7 @@ import test from "node:test";
 import { generatePattern } from "../src/pattern-generator.js";
 import { extractDominantColors, hexToRgb, nearestPaletteColor } from "../src/image-pattern.js";
 import { expandPatternVariants, getExpandedGrid, insertRowAtTop, normalizePattern, resizePatternGrid, validatePattern } from "../src/pattern-model.js";
-import { calculatePlan } from "../src/planning.js";
+import { calculatePlan, DEFAULT_PLAN } from "../src/planning.js";
 
 test("all bundled patterns are valid", async () => {
   const files = ["patterns.json", "patterns-extra-a.json", "patterns-extra-b.json", "patterns-classic-weaves.json", "patterns-classic-weaves-extra.json", "patterns-mining.json"];
@@ -115,6 +115,13 @@ test("invalid imports fail validation", () => {
   const pattern = generatePattern({ seed: 2 });
   pattern.grid.cells.pop();
   assert.equal(validatePattern(pattern).valid, false);
+});
+
+test("default planning uses the measured school loom density", () => {
+  const result = calculatePlan(DEFAULT_PLAN, { columns: 48, rows: 30 });
+  assert.equal(result.columns, 26);
+  assert.equal(result.rows, 30);
+  assert.ok(Math.abs(result.currentWidthCm - 48 / 2.6) < 1e-10);
 });
 
 test("physical planning estimates rows and columns for target sizes", () => {

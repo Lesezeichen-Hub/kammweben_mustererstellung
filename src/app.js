@@ -6,7 +6,7 @@ import { downloadPng, downloadSvg } from "./pattern-renderer.js";
 import { exportWorkspace, getProgress, getSetting, listPatterns, removePattern, savePattern, setProgress, setSetting } from "./storage.js";
 import { advanceRowProgress } from "./progress.js";
 import { calculatePrintLayout, renderPatternSvg } from "./pattern-renderer.js";
-import { calculatePlan, DEFAULT_PLAN } from "./planning.js";
+import { calculatePlan, DEFAULT_PLAN, SCHOOL_LOOM_MAX_COLUMNS } from "./planning.js";
 import { analyzeWeavability } from "./weavability.js";
 import { colorSegments, workingRow } from "./tapestry.js";
 import { prepareTemplate, renderTemplateTileSvg } from "./template-renderer.js";
@@ -389,6 +389,9 @@ function renderPlanning() {
   elements.planMessage.textContent = result.fitsEditor
     ? "Die Rechnung rundet auf ganze Rasterzellen auf."
     : "Das Ziel überschreitet das Editorlimit von 160 Spalten oder 240 Reihen (mindestens 2 je Richtung).";
+  if (result.columns > SCHOOL_LOOM_MAX_COLUMNS || grid.columns > SCHOOL_LOOM_MAX_COLUMNS) {
+    elements.planMessage.textContent += ` Achtung: Ziel oder aktuelles Raster benötigt mehr als ${SCHOOL_LOOM_MAX_COLUMNS} Kettfäden und passt damit nicht auf den Schulwebrahmen.`;
+  }
 }
 
 function updatePatternPlan() {
