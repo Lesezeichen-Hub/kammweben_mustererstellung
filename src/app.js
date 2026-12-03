@@ -226,7 +226,6 @@ function syncPatternFields() {
   elements.totalRows.value = expanded.rows;
   elements.totalColumns.value = expanded.columns;
   elements.patternSize.textContent = `${expanded.columns} Spalten × ${expanded.rows} Reihen`;
-  elements.patternRepeat.textContent = "Gesamtgröße des Musters";
   elements.weaveMode.value = pattern.weaveMode ?? "plain";
   elements.weaveCheck.hidden = pattern.weaveMode === "tapestry";
   elements.tapestryWork.hidden = pattern.weaveMode !== "tapestry";
@@ -243,11 +242,6 @@ function renderCurrentPattern() {
   elements.progressTotal.textContent = `von ${expanded.rows}`;
   elements.progressFill.style.width = `${Math.min(100, (state.progress / Math.max(1, expanded.rows)) * 100)}%`;
   elements.progressFill.parentElement.setAttribute("title", `${state.progress} abgeschlossene Reihen`);
-  const plan = state.current.plan;
-  if (plan) {
-    const size = calculatePlan(plan, expanded);
-    if (size.valid) elements.patternRepeat.textContent = `ca. ${formatCm(size.currentWidthCm)} × ${formatCm(size.currentLengthCm)} cm`;
-  }
   renderPlanning();
   if (!elements.weavePreview.closest("[data-tool-view]").hidden) renderTechniquePreview();
   updatePrintWarning();
@@ -381,11 +375,13 @@ function renderPlanning() {
   if (!result.valid) {
     elements.planNeeded.textContent = "–";
     elements.planCurrent.textContent = "Aktuelles Raster: –";
+    elements.patternRepeat.textContent = "Gewebegröße: –";
     elements.planMessage.textContent = result.error;
     return;
   }
   elements.planNeeded.textContent = `${result.columns} Spalten × ${result.rows} Reihen`;
   elements.planCurrent.textContent = `Aktuelles Raster: ${grid.columns} × ${grid.rows} → ca. ${formatCm(result.currentWidthCm)} × ${formatCm(result.currentLengthCm)} cm`;
+  elements.patternRepeat.textContent = `Gewebe ca. ${formatCm(result.currentWidthCm)} × ${formatCm(result.currentLengthCm)} cm (Breite × Länge)`;
   elements.planMessage.textContent = result.fitsEditor
     ? "Die Rechnung rundet auf ganze Rasterzellen auf."
     : "Das Ziel überschreitet das Editorlimit von 160 Spalten oder 240 Reihen (mindestens 2 je Richtung).";
